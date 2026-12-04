@@ -38,8 +38,15 @@ extension WatchState {
     ///   - amount: The insulin amount to be delivered
     ///   - shownBolus: The Confirm screen's bolus, the Double it floors to show its dose. An AI request's confirm sends
     ///     the dose shown, and the entry is cleared before this is called.
-    func sendBolusRequest(_ amount: Decimal, shownBolus: Double? = nil) {
-        if AIRequestWatchFlowController.shared.interceptBolus(amount, shownBolus: shownBolus) { return }
+    ///   - pendingOverride: The phone's request to confirm past failed safety checks, if the user just confirmed it
+    func sendBolusRequest(
+        _ amount: Decimal,
+        shownBolus: Double? = nil,
+        confirming pendingOverride: PendingBolusOverride? = nil
+    ) {
+        pendingBolusOverride = nil
+        if pendingOverride == nil, AIRequestWatchFlowController.shared.interceptBolus(amount, shownBolus: shownBolus) { return }
+
         guard amount > 0 else {
             WatchLogger.shared.warning(.bolus, "Bolus of \(amount) U not sent, amount must be above 0")
             handleRequestNotSent(Self.invalidBolusAmountMessage)
@@ -48,9 +55,21 @@ extension WatchState {
 
         guard let session = reachableSession(.bolus, notSentLog: "Bolus request not sent, phone unreachable") else { return }
 
-        WatchLogger.shared.info(.bolus, "Bolus of \(amount) U requested")
+        var message: [String: Any] = [
+            WatchMessageKeys.bolus: amount
+        ]
+        if let pendingOverride {
+            WatchLogger.shared.info(
+                .bolus,
+                "Bolus of \(amount) U requested, confirmed past \(pendingOverride.overriddenChecks)"
+            )
+            message[WatchMessageKeys.overriddenBolusChecks] = pendingOverride.overriddenChecks
+            message[WatchMessageKeys.bolusOverrideIssuedAt] = pendingOverride.issuedAt
+        } else {
+            WatchLogger.shared.info(.bolus, "Bolus of \(amount) U requested")
+        }
 
-        send([WatchMessageKeys.bolus: amount], on: session, .bolus, failureLog: "Sending bolus request failed")
+        send(message, on: session, .bolus, failureLog: "Sending bolus request failed")
     }
 
     /// Sends a carbohydrate entry request to the paired iPhone

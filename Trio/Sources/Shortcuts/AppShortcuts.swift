@@ -76,12 +76,12 @@ struct AppShortcuts: AppShortcutsProvider {
             systemImageName: "arrow.clockwise.circle.fill"
         )
         AppShortcut(
-            intent: OpenTreatmentIntent(),
+            intent: OpenTreatmentsIntent(),
             phrases: [
-                "Open \(.applicationName) treatment",
-                "Open \(.applicationName) bolus calculator"
+                "Open treatments in \(.applicationName)",
+                "\(.applicationName) open treatments"
             ],
-            shortTitle: "Open Treatment",
+            shortTitle: "Open Treatments",
             systemImageName: "plus.circle.fill"
         )
         AppShortcut(
