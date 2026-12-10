@@ -69062,6 +69062,9 @@
         }
       }
     },
+    "BG Preview" : {
+
+    },
     "BG" : {
 
     },
@@ -97793,6 +97796,9 @@
           }
         }
       }
+    },
+    "Correct (0)" : {
+
     },
     "Copy version information" : {
       "localizations" : {
@@ -164028,6 +164034,9 @@
         }
       }
     },
+    "Glucose Tablet Simulation" : {
+
+    },
     "Glucose Tablets" : {
 
     },
@@ -165348,6 +165357,15 @@
           }
         }
       }
+    },
+    "Glucose will rise from carbs then return to baseline by 90 min. Calibration will confirm your CR is correct." : {
+
+    },
+    "Glucose will rise from carbs, then insulin pulls it below baseline to %lld mg/dL after 90 min. Calibration will suggest raising your CR (ratio too strong)." : {
+
+    },
+    "Glucose will rise, then partially come back down, settling at +%lld mg/dL after 90 min. Calibration will suggest lowering your CR (ratio too weak)." : {
+
     },
     "Glucose, " : {
       "extractionState" : "manual",
@@ -221600,6 +221618,9 @@
           }
         }
       }
+    },
+    "Next (5 min)" : {
+
     },
     "Next field" : {
       "localizations" : {
@@ -287811,6 +287832,9 @@
         }
       }
     },
+    "Simulate Glucose Tablet" : {
+
+    },
     "Simulator" : {
       "comment" : "Device picker section for simulated devices",
       "localizations" : {
@@ -300640,6 +300664,9 @@
         }
       }
     },
+    "Strong (-25)" : {
+
+    },
     "Structured" : {
 
     },
@@ -304453,6 +304480,12 @@
         }
       }
     },
+    "Tablet Active" : {
+
+    },
+    "Tablet Effect" : {
+
+    },
     "Take a deep breath — you've got this." : {
       "localizations" : {
         "bg" : {
@@ -306420,6 +306453,9 @@
           }
         }
       }
+    },
+    "Target Delta at 90 min:" : {
+
     },
     "Target Glucose" : {
       "extractionState" : "manual",
@@ -315627,6 +315663,9 @@
           }
         }
       }
+    },
+    "The tablet starts a glucose response curve that peaks at ~30 min and reaches the target delta at 90 min. The effect clears automatically after 120 min." : {
+
     },
     "The time it takes to complete one full cycle from high to low and back to high." : {
       "localizations" : {
@@ -358641,6 +358680,9 @@
           }
         }
       }
+    },
+    "Weak (+25)" : {
+
     },
     "Week" : {
       "extractionState" : "manual",

@@ -403,6 +403,7 @@ extension CGMSettings {
                     }.listRowBackground(Color.chart)
                 }
 
+                GlucoseTabletSimulationSection(units: state.units)
                 Section {
                     Button(action: {
                         centerValue = OscillatingGenerator.Defaults.centerValue

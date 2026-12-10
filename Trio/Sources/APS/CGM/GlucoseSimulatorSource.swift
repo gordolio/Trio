@@ -481,7 +481,7 @@ class OscillatingGenerator: BloodGlucoseGenerator {
         let noise = Double.random(in: -noiseAmplitude ... noiseAmplitude)
 
         // Calculate glucose value: center + amplitude * sine + noise
-        let glucoseValue = centerValue + amplitude * sinValue + noise
+        let glucoseValue = centerValue + amplitude * sinValue + noise + GlucoseTabletSimulation().effect(at: date)
 
         // Return as integer
         return Int(glucoseValue)
@@ -498,7 +498,7 @@ class OscillatingGenerator: BloodGlucoseGenerator {
         let cosValue = cos(2.0 * .pi * timeSeconds / period)
 
         // Slope of the curve at this point
-        let slope = -amplitude * 2.0 * .pi / period * cosValue
+        let slope = -amplitude * 2.0 * .pi / period * cosValue + GlucoseTabletSimulation().slope(at: date)
 
         // Determine direction based on slope
         if abs(slope) < 0.2 {
