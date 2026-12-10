@@ -45,6 +45,7 @@ extension WatchState {
         confirming pendingOverride: PendingBolusOverride? = nil
     ) {
         pendingBolusOverride = nil
+        guard isAllowedByUsageMode(\.allowsTreatments, .bolus, action: "Bolus") else { return }
         if pendingOverride == nil, AIRequestWatchFlowController.shared.interceptBolus(amount, shownBolus: shownBolus) { return }
 
         guard amount > 0 else {
@@ -77,6 +78,7 @@ extension WatchState {
     ///   - amount: The amount of carbs in grams
     ///   - date: The timestamp for the carb entry (defaults to current time)
     func sendCarbsRequest(_ amount: Int, _ date: Date = Date()) {
+        guard isAllowedByUsageMode(\.allowsTreatments, .treatments, action: "Carbs") else { return }
         if AIRequestWatchFlowController.shared.interceptCarbs(amount) { return }
         guard let session = reachableSession(.treatments, notSentLog: "Carbs request not sent, phone unreachable") else { return }
 
@@ -91,6 +93,7 @@ extension WatchState {
 
     /// Sends a request to cancel the current override preset to the paired iPhone
     func sendCancelOverrideRequest() {
+        guard isAllowedByUsageMode(\.allowsAdjustments, .treatments, action: "Override cancel") else { return }
         guard let session = reachableSession(.treatments, notSentLog: "Override cancel not sent, phone unreachable")
         else { return }
 
@@ -102,6 +105,7 @@ extension WatchState {
     /// Sends a request to activate an override preset to the paired iPhone
     /// - Parameter presetName: The name of the override preset to activate
     func sendActivateOverrideRequest(presetName: String) {
+        guard isAllowedByUsageMode(\.allowsAdjustments, .treatments, action: "Override") else { return }
         guard let session = reachableSession(.treatments, notSentLog: "Override request not sent, phone unreachable")
         else { return }
 
@@ -117,6 +121,7 @@ extension WatchState {
 
     /// Sends a request to cancel the current temporary target to the paired iPhone
     func sendCancelTempTargetRequest() {
+        guard isAllowedByUsageMode(\.allowsAdjustments, .treatments, action: "Temp target cancel") else { return }
         guard let session = reachableSession(.treatments, notSentLog: "Temp target cancel not sent, phone unreachable")
         else { return }
 
@@ -133,6 +138,7 @@ extension WatchState {
     /// Sends a request to activate a temporary target preset to the paired iPhone
     /// - Parameter presetName: The name of the temporary target preset to activate
     func sendActivateTempTargetRequest(presetName: String) {
+        guard isAllowedByUsageMode(\.allowsAdjustments, .treatments, action: "Temp target") else { return }
         guard let session = reachableSession(.treatments, notSentLog: "Temp target request not sent, phone unreachable")
         else { return }
 
@@ -144,6 +150,20 @@ extension WatchState {
             .treatments,
             failureLog: "Sending temp target request failed"
         )
+    }
+
+    /// Refuses a request the phone's Watch Usage Mode does not allow, before anything is sent
+    private func isAllowedByUsageMode(
+        _ permission: KeyPath<WatchUsageMode, Bool>,
+        _ category: WatchLogEntry.Category,
+        action: String
+    ) -> Bool {
+        guard watchUsageMode[keyPath: permission] else {
+            WatchLogger.shared.warning(category, "\(action) not sent, not allowed in watch usage mode \(watchUsageMode.rawValue)")
+            handleRequestNotSent(WatchUsageMode.notAllowedMessage)
+            return false
+        }
+        return true
     }
 
     /// The session when the phone can take a request; otherwise tells the user nothing was sent
