@@ -56,6 +56,7 @@ import WatchKit
     static func refresh(_ state: WatchState) async {
         WatchLogger.shared.info(.lifecycle, "Background refresh ran")
         schedule()
+        WatchBatteryReport.sendIfChanged()
         await settle(state)
         state.ingestReceivedApplicationContext()
         await settle(state)
