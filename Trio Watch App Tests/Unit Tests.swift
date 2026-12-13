@@ -1,6 +1,6 @@
 import SwiftUI
 import Testing
-@testable import Trio_Watch_App
+@testable import Trio
 import UIKit
 import WatchKit
 
@@ -127,6 +127,37 @@ import WatchKit
             request()
             #expect(watchState.acknowledgementStatus == .failure)
             #expect(watchState.acknowledgmentMessage == WatchState.phoneUnreachableMessage)
+        }
+    }
+
+    @Test("Requests the Watch Usage Mode does not allow are refused before sending") func testUsageModeRefusesRequests() throws {
+        watchState.session = nil
+        defer { watchState.watchUsageMode = .companion }
+        let treatments: [() -> Void] = [
+            { self.watchState.sendBolusRequest(3) },
+            { self.watchState.sendCarbsRequest(20) }
+        ]
+        let adjustments: [() -> Void] = [
+            { self.watchState.sendCancelOverrideRequest() },
+            { self.watchState.sendActivateOverrideRequest(presetName: "Exercise") },
+            { self.watchState.sendCancelTempTargetRequest() },
+            { self.watchState.sendActivateTempTargetRequest(presetName: "Eating soon") }
+        ]
+        let cases: [(WatchUsageMode, [() -> Void], String)] = [
+            (.adjustments, treatments, WatchUsageMode.notAllowedMessage),
+            (.adjustments, adjustments, WatchState.phoneUnreachableMessage),
+            (.view, treatments + adjustments, WatchUsageMode.notAllowedMessage)
+        ]
+
+        for (mode, requests, message) in cases {
+            watchState.watchUsageMode = mode
+            for request in requests {
+                watchState.acknowledgementStatus = .pending
+                watchState.acknowledgmentMessage = ""
+                request()
+                #expect(watchState.acknowledgementStatus == .failure)
+                #expect(watchState.acknowledgmentMessage == message)
+            }
         }
     }
 
@@ -274,6 +305,21 @@ import WatchKit
     @Test("Returning to the app with no entry in progress changes nothing") func testNoEntryOnReturn() throws {
         #expect(!watchState.expireStaleEntry(at: entryStart))
     }
+
+    @Test("Ring stops from the phone are kept only when well formed") func ringStopsFromPhone() {
+        let payload: [[String: Any]] = [
+            ["location": 0.0, "color": "#E65C5C"],
+            ["location": 1.5, "color": "#A35CE6"],
+            ["location": 0.5, "color": "not a colour"],
+            ["location": Double.nan, "color": "#5CE65C"],
+            ["color": "#5CE65C"]
+        ]
+        let stops = payload.compactMap(ComplicationRingStop.init(payload:))
+        #expect(stops == [
+            ComplicationRingStop(location: 0, colorHex: "#E65C5C"),
+            ComplicationRingStop(location: 1, colorHex: "#A35CE6")
+        ])
+    }
 }
 
 // MARK: - Bolus Confirmation Crown Hint Tests
@@ -341,5 +387,16 @@ import WatchKit
             crownOrientation: crownOrientation
         )
         #expect(UIImage(systemName: symbolName) != nil)
+    }
+
+    @Test("A key a kit update adds to the CGM export keeps the watch's manager") func testSameSensorIgnoresNewKeys() throws {
+        let g7 = try #require(watchCGMManagersByIdentifier["G7CGMManager"])
+        let built: [String: Any] = ["sensorID": "ABC123", "activatedAt": Date(timeIntervalSince1970: 1000), "pairingCode": "1234"]
+        var updated = built
+        updated["calibrationAdviceSeen"] = false
+        #expect(g7.sameSensor(built, updated))
+        updated["sensorID"] = "XYZ789"
+        #expect(!g7.sameSensor(built, updated))
+        #expect(!g7.sameSensor(built, ["sensorID": "ABC123", "activatedAt": Date(timeIntervalSince1970: 1000)]))
     }
 }
