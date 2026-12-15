@@ -7,9 +7,10 @@ extension AIAssistantsConfig {
 
         var body: some View {
             Section(
-                header: Text("Things you can ask"),
+                header: Text("Things you can ask", tableName: "Fork"),
                 footer: Text(
-                    "Assistants can read your status. They can also ask Trio to log a meal and bolus for it. Nothing is logged or given until you approve it on your watch or iPhone."
+                    "Assistants can read your status. They can also ask Trio to log a meal and bolus for it. Nothing is logged or given until you approve it on your watch or iPhone.",
+                    tableName: "Fork"
                 )
             ) {
                 ForEach(AIAssistantsConfig.questionGroups) { group in
@@ -47,7 +48,7 @@ extension AIAssistantsConfig {
                     .background(tint.opacity(0.15), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             }
             .buttonStyle(.borderless)
-            .accessibilityHint(Text("Copies the question"))
+            .accessibilityHint(Text("Copies the question", tableName: "Fork"))
         }
     }
 }

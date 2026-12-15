@@ -36,7 +36,10 @@ enum OpenAIServiceError: LocalizedError {
         case .noContentInResponse:
             return NSLocalizedString("No content returned from AI", comment: "Error when AI returns empty response")
         case let .incompatibleModel(modelID):
-            return String(localized: "\(modelID) is unavailable or does not support image analysis with structured responses.")
+            return String(
+                localized: "\(modelID) is unavailable or does not support image analysis with structured responses.",
+                table: "Fork"
+            )
         case .insufficientCredits:
             return NSLocalizedString(
                 "The AI provider is out of credits.",
@@ -1220,16 +1223,16 @@ enum AIPromptSettings {
 
         var title: String {
             switch self {
-            case .streamingFoodAnalysis: return String(localized: "Streaming Food Analysis")
-            case .foodImageAnalysis: return String(localized: "Food Image Analysis")
-            case .nutritionLabelExtraction: return String(localized: "Nutrition Label Extraction")
-            case .foodUserContext: return String(localized: "Food Description Context")
-            case .singleItemCorrection: return String(localized: "Single-Item Correction")
-            case .nutritionLookupIntent: return String(localized: "Nutrition Lookup Detection")
-            case .conversationRefinement: return String(localized: "Conversation Refinement")
-            case .conversationImageReference: return String(localized: "Conversation Image Reference")
-            case .restaurantClassification: return String(localized: "Restaurant Classification")
-            case .publishedNutritionSearch: return String(localized: "Published Nutrition Search")
+            case .streamingFoodAnalysis: return String(localized: "Streaming Food Analysis", table: "Fork")
+            case .foodImageAnalysis: return String(localized: "Food Image Analysis", table: "Fork")
+            case .nutritionLabelExtraction: return String(localized: "Nutrition Label Extraction", table: "Fork")
+            case .foodUserContext: return String(localized: "Food Description Context", table: "Fork")
+            case .singleItemCorrection: return String(localized: "Single-Item Correction", table: "Fork")
+            case .nutritionLookupIntent: return String(localized: "Nutrition Lookup Detection", table: "Fork")
+            case .conversationRefinement: return String(localized: "Conversation Refinement", table: "Fork")
+            case .conversationImageReference: return String(localized: "Conversation Image Reference", table: "Fork")
+            case .restaurantClassification: return String(localized: "Restaurant Classification", table: "Fork")
+            case .publishedNutritionSearch: return String(localized: "Published Nutrition Search", table: "Fork")
             }
         }
 
@@ -1237,41 +1240,53 @@ enum AIPromptSettings {
             switch self {
             case .foodImageAnalysis:
                 return String(
-                    localized: "Used by the configured food model when the classifier identifies actual food. The original streaming prompt handles uncertain images and fallback."
+                    localized: "Used by the configured food model when the classifier identifies actual food. The original streaming prompt handles uncertain images and fallback.",
+                    table: "Fork"
                 )
             case .nutritionLabelExtraction:
                 return String(
-                    localized: "Used by the fast label model after the image decision classifier identifies a clear nutrition facts panel."
+                    localized: "Used by the fast label model after the image decision classifier identifies a clear nutrition facts panel.",
+                    table: "Fork"
                 )
             case .streamingFoodAnalysis:
                 return String(
-                    localized: "Starts immediately after image capture and streams detected items and nutrient estimates into the interface."
+                    localized: "Starts immediately after image capture and streams detected items and nutrient estimates into the interface.",
+                    table: "Fork"
                 )
             case .foodUserContext:
                 return String(
-                    localized: "Sent after the initial image result as an optional description addendum, while preserving the primary prompt as the cacheable request prefix."
+                    localized: "Sent after the initial image result as an optional description addendum, while preserving the primary prompt as the cacheable request prefix.",
+                    table: "Fork"
                 )
             case .singleItemCorrection:
                 return String(
-                    localized: "Used when the user edits one detected food item's description and asks AI to recalculate its nutrients."
+                    localized: "Used when the user edits one detected food item's description and asks AI to recalculate its nutrients.",
+                    table: "Fork"
                 )
             case .nutritionLookupIntent:
                 return String(
-                    localized: "Used during food chat to decide whether a message requests published restaurant nutrition facts."
+                    localized: "Used during food chat to decide whether a message requests published restaurant nutrition facts.",
+                    table: "Fork"
                 )
             case .conversationRefinement:
                 return String(
-                    localized: "Used after an initial analysis when the user chats with AI to add, remove, correct, or resize food items."
+                    localized: "Used after an initial analysis when the user chats with AI to add, remove, correct, or resize food items.",
+                    table: "Fork"
                 )
             case .conversationImageReference:
-                return String(localized: "Sent with the original food image on each conversational refinement request.")
+                return String(
+                    localized: "Sent with the original food image on each conversational refinement request.",
+                    table: "Fork"
+                )
             case .restaurantClassification:
                 return String(
-                    localized: "Used to decide whether the user's food description names a restaurant, chain, or branded menu item."
+                    localized: "Used to decide whether the user's food description names a restaurant, chain, or branded menu item.",
+                    table: "Fork"
                 )
             case .publishedNutritionSearch:
                 return String(
-                    localized: "Used to search the web for official nutrition facts after a restaurant and menu item are identified."
+                    localized: "Used to search the web for official nutrition facts after a restaurant and menu item are identified.",
+                    table: "Fork"
                 )
             }
         }
@@ -1279,39 +1294,57 @@ enum AIPromptSettings {
         var placeholders: [Placeholder] {
             switch self {
             case .foodUserContext:
-                return [.init(token: "description", description: String(localized: "The user's food description."))]
+                return [.init(
+                    token: "description",
+                    description: String(localized: "The user's food description.", table: "Fork")
+                )]
             case .singleItemCorrection:
                 return [
-                    .init(token: "otherItems", description: String(localized: "Other detected items and their nutrients.")),
-                    .init(token: "itemName", description: String(localized: "The original item name.")),
-                    .init(token: "carbs", description: String(localized: "The original carbohydrate estimate.")),
-                    .init(token: "fat", description: String(localized: "The original fat estimate.")),
-                    .init(token: "protein", description: String(localized: "The original protein estimate.")),
-                    .init(token: "newDescription", description: String(localized: "The user's corrected description."))
+                    .init(
+                        token: "otherItems",
+                        description: String(localized: "Other detected items and their nutrients.", table: "Fork")
+                    ),
+                    .init(token: "itemName", description: String(localized: "The original item name.", table: "Fork")),
+                    .init(token: "carbs", description: String(localized: "The original carbohydrate estimate.", table: "Fork")),
+                    .init(token: "fat", description: String(localized: "The original fat estimate.", table: "Fork")),
+                    .init(token: "protein", description: String(localized: "The original protein estimate.", table: "Fork")),
+                    .init(
+                        token: "newDescription",
+                        description: String(localized: "The user's corrected description.", table: "Fork")
+                    )
                 ]
             case .nutritionLookupIntent:
                 return [
-                    .init(token: "restaurantName", description: String(localized: "The identified restaurant name.")),
-                    .init(token: "currentItems", description: String(localized: "The food items currently shown."))
+                    .init(
+                        token: "restaurantName",
+                        description: String(localized: "The identified restaurant name.", table: "Fork")
+                    ),
+                    .init(token: "currentItems", description: String(localized: "The food items currently shown.", table: "Fork"))
                 ]
             case .conversationRefinement:
                 return [
                     .init(
                         token: "currentItems",
-                        description: String(localized: "Current items, nutrient estimates, IDs, and sources.")
+                        description: String(localized: "Current items, nutrient estimates, IDs, and sources.", table: "Fork")
                     ),
                     .init(
                         token: "conversationHistory",
-                        description: String(localized: "Previous user, assistant, and system messages.")
+                        description: String(localized: "Previous user, assistant, and system messages.", table: "Fork")
                     )
                 ]
             case .publishedNutritionSearch:
                 return [
-                    .init(token: "menuItemName", description: String(localized: "The menu item to find.")),
-                    .init(token: "restaurantName", description: String(localized: "The restaurant or brand name.")),
+                    .init(token: "menuItemName", description: String(localized: "The menu item to find.", table: "Fork")),
+                    .init(
+                        token: "restaurantName",
+                        description: String(localized: "The restaurant or brand name.", table: "Fork")
+                    ),
                     .init(
                         token: "restaurantDomain",
-                        description: String(localized: "A lowercase restaurant name for suggesting an official domain.")
+                        description: String(
+                            localized: "A lowercase restaurant name for suggesting an official domain.",
+                            table: "Fork"
+                        )
                     )
                 ]
             default:
@@ -1322,10 +1355,10 @@ enum AIPromptSettings {
         var examples: [String] {
             guard self == .conversationRefinement else { return [] }
             return [
-                String(localized: "That was two slices of pizza, not one."),
-                String(localized: "Remove the fries; I didn't eat them."),
-                String(localized: "The coffee had oat milk and no syrup."),
-                String(localized: "Add a tablespoon of ranch dressing.")
+                String(localized: "That was two slices of pizza, not one.", table: "Fork"),
+                String(localized: "Remove the fries; I didn't eat them.", table: "Fork"),
+                String(localized: "The coffee had oat milk and no syrup.", table: "Fork"),
+                String(localized: "Add a tablespoon of ranch dressing.", table: "Fork")
             ]
         }
 

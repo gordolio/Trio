@@ -74,7 +74,7 @@ private enum BuildReleaseNotesState {
         for notes in builds {
             let date = buildDate(notes)
             let key = date.map { keyFormatter.string(from: $0) } ?? "unknown"
-            let title = date.map { titleFormatter.string(from: $0) } ?? String(localized: "Earlier Builds")
+            let title = date.map { titleFormatter.string(from: $0) } ?? String(localized: "Earlier Builds", table: "Fork")
             if byKey[key] == nil {
                 byKey[key] = (title, [])
                 order.append(key)
@@ -102,7 +102,7 @@ extension Settings {
                 BuildReleaseNotesView(initialBuilds: builds, markSeenOnLoad: true)
             } label: {
                 HStack {
-                    Label("What's New", systemImage: "sparkles")
+                    Label(String(localized: "What's New", table: "Fork"), systemImage: "sparkles")
                     Spacer()
                     if unseenCount > 0 {
                         Text(unseenCount.formatted())
@@ -149,9 +149,9 @@ private struct BuildReleaseNotesView: View {
         List {
             if builds.isEmpty {
                 ContentUnavailableView(
-                    "No Release Notes Available",
+                    String(localized: "No Release Notes Available", table: "Fork"),
                     systemImage: "doc.text.magnifyingglass",
-                    description: Text("Release notes will appear here after they are generated.")
+                    description: Text("Release notes will appear here after they are generated.", tableName: "Fork")
                 )
                 .listRowBackground(Color.clear)
             } else {
@@ -171,7 +171,7 @@ private struct BuildReleaseNotesView: View {
         }
         .scrollContentBackground(.hidden)
         .background(appState.trioBackgroundColor(for: colorScheme))
-        .navigationTitle("What's New")
+        .navigationTitle(String(localized: "What's New", table: "Fork"))
         .navigationBarTitleDisplayMode(.inline)
         .task {
             if builds.isEmpty {
@@ -210,16 +210,16 @@ private struct BuildReleaseNotesView: View {
                     .foregroundStyle(.secondary)
                 Spacer(minLength: 0)
                 if isInstalledBuild(notes) {
-                    tag("This Build", color: Color.accentColor)
+                    tag(String(localized: "This Build", table: "Fork"), color: Color.accentColor)
                 }
                 if isUnseen {
-                    tag("New", color: .red)
+                    tag(String(localized: "New", table: "Fork"), color: .red)
                 }
                 BuildProvenanceChip(provenance: notes.provenance)
             }
             let items = summaryItems(notes)
             if items.isEmpty {
-                Text("No user-facing changes")
+                Text("No user-facing changes", tableName: "Fork")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             } else {
@@ -233,7 +233,7 @@ private struct BuildReleaseNotesView: View {
                     .foregroundStyle(.secondary)
                 }
                 if items.count > summaryLimit {
-                    Text("+\(items.count - summaryLimit) more")
+                    Text("+\(items.count - summaryLimit) more", tableName: "Fork")
                         .font(.footnote.weight(.medium))
                         .foregroundStyle(Color.accentColor)
                 }
@@ -251,7 +251,7 @@ private struct BuildReleaseNotesView: View {
         return date.formatted(.dateTime.month(.abbreviated).day())
     }
 
-    private func tag(_ text: LocalizedStringKey, color: Color) -> some View {
+    private func tag(_ text: String, color: Color) -> some View {
         Text(text)
             .font(.caption2.weight(.bold))
             .foregroundStyle(color)
@@ -278,7 +278,7 @@ private struct BuildDetailView: View {
     var body: some View {
         List {
             if notes.highlights.isNotEmpty {
-                Section("Highlights") {
+                Section(String(localized: "Highlights", table: "Fork")) {
                     noteItems(notes.highlights)
                 }
                 .listRowBackground(Color.chart)
@@ -320,13 +320,13 @@ private struct BuildDetailView: View {
                     .font(.footnote)
                 }
                 if item.humanReviewRequired {
-                    Label("Human review recommended", systemImage: "exclamationmark.triangle")
+                    Label(String(localized: "Human review recommended", table: "Fork"), systemImage: "exclamationmark.triangle")
                         .font(.footnote)
                         .foregroundStyle(.orange)
                 }
                 if let source = item.sources.first {
                     SwiftUI.Link(destination: source.url) {
-                        Label("View source on GitHub", systemImage: "arrow.up.right.square")
+                        Label(String(localized: "View source on GitHub", table: "Fork"), systemImage: "arrow.up.right.square")
                             .font(.footnote)
                     }
                 }
@@ -339,14 +339,14 @@ private struct BuildDetailView: View {
 private struct BuildProvenanceChip: View {
     let provenance: BuildReleaseNotes.Provenance?
 
-    private var appearance: (label: LocalizedStringKey, color: Color)? {
+    private var appearance: (label: String, color: Color)? {
         switch provenance {
         case .upstream:
-            return ("Upstream", .darkGreen)
+            return (String(localized: "Upstream", table: "Fork"), .darkGreen)
         case .origin:
-            return ("Our Fork", .darkerBlue)
+            return (String(localized: "Our Fork", table: "Fork"), .darkerBlue)
         case .mixed:
-            return ("Mixed", .darkOrange)
+            return (String(localized: "Mixed", table: "Fork"), .darkOrange)
         case nil:
             return nil
         }

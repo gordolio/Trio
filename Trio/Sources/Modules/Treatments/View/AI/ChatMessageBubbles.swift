@@ -198,7 +198,7 @@ struct AICarbSummaryHeader: View {
                     )
                 } else if hasPublishedItems {
                     AnimatedSparkleIcon(isAnimating: isUpdating)
-                    Text("AI Estimate", comment: "Label for AI-generated carb estimate")
+                    Text("AI Estimate", tableName: "Fork", comment: "Label for AI-generated carb estimate")
                         .font(.caption.bold())
                     Text("·")
                         .font(.caption.bold())
@@ -210,7 +210,7 @@ struct AICarbSummaryHeader: View {
                     )
                 } else {
                     AnimatedSparkleIcon(isAnimating: isUpdating)
-                    Text("AI Estimate", comment: "Label for AI-generated carb estimate")
+                    Text("AI Estimate", tableName: "Fork", comment: "Label for AI-generated carb estimate")
                         .font(.caption.bold())
                 }
             }
@@ -250,9 +250,9 @@ struct AICarbSummaryHeader: View {
             return "\(count) \(item.servingUnit)"
         }
         if items.count == 1 {
-            return String(localized: "1 item", comment: "Single item count")
+            return String(localized: "1 item", table: "Fork", comment: "Single item count")
         } else {
-            return String(localized: "\(items.count) items", comment: "Multiple item count")
+            return String(localized: "\(items.count) items", table: "Fork", comment: "Multiple item count")
         }
     }
 }

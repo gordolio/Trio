@@ -109,7 +109,7 @@ extension AIAssistantsConfig {
 
         @MainActor func signIn(credential: AppleCredential) async {
             guard let baseURL = serviceURL else {
-                errorMessage = String(localized: "This build isn't set up for AI Assistants.")
+                errorMessage = String(localized: "This build isn't set up for AI Assistants.", table: "Fork")
                 return
             }
             errorMessage = nil
@@ -119,21 +119,21 @@ extension AIAssistantsConfig {
                 let signIn = try await authClient.signIn(with: credential, baseURL: baseURL)
                 await service.completeLink(baseURL: baseURL, tokens: signIn.tokens, account: signIn.account)
             } catch AIAssistantsAuthError.notInvited {
-                errorMessage = String(localized: "This Apple ID isn't on the invite list.")
+                errorMessage = String(localized: "This Apple ID isn't on the invite list.", table: "Fork")
             } catch AIAssistantsAuthError.unreachable {
                 let host = baseURL.host ?? baseURL.absoluteString
-                errorMessage = String(localized: "Couldn't reach \(host). Try again.")
+                errorMessage = String(localized: "Couldn't reach \(host). Try again.", table: "Fork")
             } catch {
                 debug(.remote, "AI Assistants: sign-in failed: \(error)")
                 let reason = Self.shortReason(error)
-                errorMessage = String(localized: "Couldn't sign in (\(reason)). Try again.")
+                errorMessage = String(localized: "Couldn't sign in (\(reason)). Try again.", table: "Fork")
             }
         }
 
         @MainActor func fail(with error: Error) {
             guard AIAssistantsAuthClient.mapAppleError(error) != .cancelled else { return }
             debug(.remote, "AI Assistants: Sign in with Apple failed: \(error)")
-            errorMessage = String(localized: "Sign in with Apple didn't finish. Try again.")
+            errorMessage = String(localized: "Sign in with Apple didn't finish. Try again.", table: "Fork")
         }
 
         /// Sign out deletes the device on the service, the same as Unlink did. Offline, Trio still
@@ -144,7 +144,8 @@ extension AIAssistantsConfig {
             defer { isSigningOut = false }
             if await !service.unlink() {
                 errorMessage = String(
-                    localized: "Signed out, but Trio couldn't reach the service, so assistants may still see your last status. Sign in and sign out again when you're online."
+                    localized: "Signed out, but Trio couldn't reach the service, so assistants may still see your last status. Sign in and sign out again when you're online.",
+                    table: "Fork"
                 )
             }
         }
@@ -153,11 +154,11 @@ extension AIAssistantsConfig {
 
         @MainActor func copyConnectorURL() {
             guard let connectorURL else { return }
-            copy(connectorURL.absoluteString, confirmation: String(localized: "Connector URL copied"))
+            copy(connectorURL.absoluteString, confirmation: String(localized: "Connector URL copied", table: "Fork"))
         }
 
         @MainActor func copyQuestion(_ question: String) {
-            copy(question, confirmation: String(localized: "Question copied"))
+            copy(question, confirmation: String(localized: "Question copied", table: "Fork"))
         }
 
         @MainActor private func copy(_ text: String, confirmation: String) {
@@ -188,21 +189,21 @@ extension AIAssistantsConfig {
         private static func shortReason(_ error: Error) -> String {
             switch error as? AIAssistantsAuthError {
             case .network:
-                return String(localized: "offline")
+                return String(localized: "offline", table: "Fork")
             case let .http(status):
-                return String(localized: "error \(status)")
+                return String(localized: "error \(status)", table: "Fork")
             case let .missingCode(code):
-                return code ?? String(localized: "no code")
+                return code ?? String(localized: "no code", table: "Fork")
             case .stateMismatch:
-                return String(localized: "state mismatch")
+                return String(localized: "state mismatch", table: "Fork")
             case .invalidGrant:
-                return String(localized: "invalid grant")
+                return String(localized: "invalid grant", table: "Fork")
             case .appleFailed,
                  .cancelled,
                  .none,
                  .notInvited,
                  .unreachable:
-                return String(localized: "unexpected error")
+                return String(localized: "unexpected error", table: "Fork")
             }
         }
     }

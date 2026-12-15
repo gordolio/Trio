@@ -10,7 +10,7 @@ extension AIAssistantsConfig {
         @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
         var body: some View {
-            Section(header: Text("Account")) {
+            Section(header: Text("Account", tableName: "Fork")) {
                 accountRow
                 if let status = state.sharingStatus {
                     statusRow(status)
@@ -41,13 +41,16 @@ extension AIAssistantsConfig {
                 }
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(state.account?.email.map { Text("Signed in as \($0)") } ?? Text("Signed in with Apple"))
+            .accessibilityLabel(
+                state.account?.email
+                    .map { Text("Signed in as \($0)", tableName: "Fork") } ?? Text("Signed in with Apple", tableName: "Fork")
+            )
         }
 
         private var accountText: some View {
             VStack(alignment: .leading, spacing: 2) {
                 if state.account?.email != nil {
-                    Text("Signed in as")
+                    Text("Signed in as", tableName: "Fork")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -97,8 +100,8 @@ extension AIAssistantsConfig {
 
         private func title(for status: SharingStatus) -> String {
             switch status {
-            case .sharing: return String(localized: "Sharing with assistants")
-            case .waitingForFirstUpdate: return String(localized: "Waiting for the first update")
+            case .sharing: return String(localized: "Sharing with assistants", table: "Fork")
+            case .waitingForFirstUpdate: return String(localized: "Waiting for the first update", table: "Fork")
             case let .failed(message, _): return message
             }
         }

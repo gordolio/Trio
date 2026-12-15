@@ -14,11 +14,11 @@ extension CarbRatioCalibration {
                             .font(.system(size: 48))
                             .foregroundColor(.accentColor)
 
-                        Text("Time to Test")
+                        Text("Time to Test", tableName: "Fork")
                             .font(.title2)
                             .fontWeight(.semibold)
 
-                        Text("Select your glucose tablets and confirm consumption to start the test.")
+                        Text("Select your glucose tablets and confirm consumption to start the test.", tableName: "Fork")
                             .font(.subheadline)
                             .foregroundColor(.secondary)
                             .multilineTextAlignment(.center)
@@ -27,7 +27,7 @@ extension CarbRatioCalibration {
 
                     // Tablet Selection
                     VStack(spacing: 16) {
-                        Text("Glucose Tablets")
+                        Text("Glucose Tablets", tableName: "Fork")
                             .font(.headline)
 
                         // Brand selector
@@ -35,7 +35,7 @@ extension CarbRatioCalibration {
 
                         // Tablet count
                         HStack {
-                            Text("Number of tablets:")
+                            Text("Number of tablets:", tableName: "Fork")
                                 .font(.subheadline)
 
                             Spacer()
@@ -55,15 +55,15 @@ extension CarbRatioCalibration {
 
                     // Calculation summary
                     VStack(spacing: 12) {
-                        Text("Test Summary")
+                        Text("Test Summary", tableName: "Fork")
                             .font(.headline)
 
                         HStack {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text("Total Carbs")
+                                Text("Total Carbs", tableName: "Fork")
                                     .font(.caption)
                                     .foregroundColor(.secondary)
-                                Text("\(state.totalCarbs.formatted())g")
+                                Text("\(state.totalCarbs.formatted())g", tableName: "Fork")
                                     .font(.title2)
                                     .fontWeight(.semibold)
                             }
@@ -79,9 +79,12 @@ extension CarbRatioCalibration {
                                 Text("Carb Ratio")
                                     .font(.caption)
                                     .foregroundColor(.secondary)
-                                Text("\(state.currentCarbRatio.formatted(.number.precision(.fractionLength(1)))) g/U")
-                                    .font(.title2)
-                                    .fontWeight(.semibold)
+                                Text(
+                                    "\(state.currentCarbRatio.formatted(.number.precision(.fractionLength(1)))) g/U",
+                                    tableName: "Fork"
+                                )
+                                .font(.title2)
+                                .fontWeight(.semibold)
                             }
 
                             Spacer()
@@ -95,10 +98,13 @@ extension CarbRatioCalibration {
                                 Text("Bolus")
                                     .font(.caption)
                                     .foregroundColor(.secondary)
-                                Text("\(state.calculatedBolus.formatted(.number.precision(.fractionLength(2))))U")
-                                    .font(.title2)
-                                    .fontWeight(.bold)
-                                    .foregroundColor(.accentColor)
+                                Text(
+                                    "\(state.calculatedBolus.formatted(.number.precision(.fractionLength(2))))U",
+                                    tableName: "Fork"
+                                )
+                                .font(.title2)
+                                .fontWeight(.bold)
+                                .foregroundColor(.accentColor)
                             }
                         }
                         .padding()
@@ -109,7 +115,7 @@ extension CarbRatioCalibration {
 
                     // Instructions
                     VStack(alignment: .leading, spacing: 12) {
-                        Text("Instructions")
+                        Text("Instructions", tableName: "Fork")
                             .font(.headline)
 
                         instructionRow(
@@ -132,7 +138,7 @@ extension CarbRatioCalibration {
                         } label: {
                             HStack {
                                 Image(systemName: "checkmark.circle.fill")
-                                Text("I've Taken the Tablets")
+                                Text("I've Taken the Tablets", tableName: "Fork")
                             }
                             .frame(maxWidth: .infinity)
                         }
@@ -141,7 +147,7 @@ extension CarbRatioCalibration {
                         Button(role: .destructive) {
                             showCancelConfirmation = true
                         } label: {
-                            Text("Cancel Test")
+                            Text("Cancel Test", tableName: "Fork")
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.testSecondary)
@@ -149,17 +155,18 @@ extension CarbRatioCalibration {
                 }
             }
             .confirmationDialog(
-                "Cancel Calibration Test?",
+                String(localized: "Cancel Calibration Test?", table: "Fork"),
                 isPresented: $showCancelConfirmation,
                 titleVisibility: .visible
             ) {
-                Button("Cancel Test", role: .destructive) {
+                Button(String(localized: "Cancel Test", table: "Fork"), role: .destructive) {
                     Task { await state.cancelTest() }
                 }
                 Button("Continue", role: .cancel) {}
             } message: {
                 Text(
-                    "This will cancel the calibration test, deactivate the calibration override, and restore your previous settings. Any progress will be lost."
+                    "This will cancel the calibration test, deactivate the calibration override, and restore your previous settings. Any progress will be lost.",
+                    tableName: "Fork"
                 )
             }
         }
@@ -215,7 +222,7 @@ extension CarbRatioCalibration {
                             .font(.headline)
                             .foregroundColor(.primary)
 
-                        Text("\(brand.carbsPerTablet.formatted())g carbs per tablet")
+                        Text("\(brand.carbsPerTablet.formatted())g carbs per tablet", tableName: "Fork")
                             .font(.caption)
                             .foregroundColor(.secondary)
 

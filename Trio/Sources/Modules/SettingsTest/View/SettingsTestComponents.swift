@@ -233,8 +233,8 @@ struct SettingsTestStepBar<Step: SettingsTestStep>: View where Step.AllCases: Ra
     private func spokenStatus(_ status: SettingsTestStepStatus) -> String {
         switch status {
         case .done: return String(localized: "Done")
-        case .current: return String(localized: "Current step")
-        case .skipped: return String(localized: "Skipped")
+        case .current: return String(localized: "Current step", table: "Fork")
+        case .skipped: return String(localized: "Skipped", table: "Fork")
         case .upcoming: return String(localized: "Not started")
         }
     }
@@ -263,12 +263,12 @@ struct SettingsTestStepsButton<Step: SettingsTestStep>: View {
         Button {
             isShowingSteps = true
         } label: {
-            Label("See the steps", systemImage: "list.bullet")
+            Label(String(localized: "See the steps", table: "Fork"), systemImage: "list.bullet")
                 .font(.subheadline.weight(.semibold))
         }
         .buttonStyle(.borderless)
         .frame(maxWidth: .infinity)
-        .accessibilityHint(Text("Shows each step of the test"))
+        .accessibilityHint(Text("Shows each step of the test", tableName: "Fork"))
         .sheet(isPresented: $isShowingSteps) {
             SettingsTestStepsSheet(title: title, items: items)
         }
@@ -444,7 +444,7 @@ struct SettingsTestValueRow: View {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Image(systemName: state.icon)
                     .foregroundStyle(state.color)
-                    .accessibilityLabel(Text("Warning"))
+                    .accessibilityLabel(Text("Warning", tableName: "Fork"))
                 Text(title)
             }
         } else {
@@ -476,7 +476,7 @@ private struct SettingsTestInfoButton<RowContent: View>: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityHint(Text("Shows more information"))
+            .accessibilityHint(Text("Shows more information", tableName: "Fork"))
             .sheet(isPresented: $isShowingInfo) {
                 SettingsTestInfoSheet(info: info)
             }
@@ -496,7 +496,7 @@ struct SettingsTestDocsQuote: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("Trio docs")
+            Text("Trio docs", tableName: "Fork")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Text(text)
@@ -822,7 +822,7 @@ struct SettingsTestGlucoseChart: View {
         }
         .fewerYAxisMarks(dynamicTypeSize.isAccessibilitySize)
         .frame(height: 160)
-        .accessibilityLabel(Text("Glucose over the test"))
+        .accessibilityLabel(Text("Glucose over the test", tableName: "Fork"))
     }
 
     private var yDomain: ClosedRange<Double> {
@@ -889,11 +889,11 @@ enum SettingsTestFormat {
     /// The line passed checks fold into: all of them, or the ones that pass beside a check that doesn't.
     static func passedChecksSummary(passing: Int, total: Int) -> String {
         if passing == total {
-            return String(localized: "All \(total) checks pass")
+            return String(localized: "All \(total) checks pass", table: "Fork")
         }
         return passing == 1
-            ? String(localized: "1 other check passes")
-            : String(localized: "\(passing) other checks pass")
+            ? String(localized: "1 other check passes", table: "Fork")
+            : String(localized: "\(passing) other checks pass", table: "Fork")
     }
 
     /// A value and its unit that never break across lines inside a sentence: a no-break space before the unit, and a

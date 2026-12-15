@@ -15,7 +15,7 @@ extension CarbRatioCalibration {
                             .foregroundColor(.accentColor)
 
                         HStack(spacing: 6) {
-                            Text("Pre-flight Checks")
+                            Text("Pre-flight Checks", tableName: "Fork")
                                 .font(.title2)
                                 .fontWeight(.semibold)
 
@@ -28,7 +28,7 @@ extension CarbRatioCalibration {
                             }
                         }
 
-                        Text("Let's make sure conditions are right for an accurate test.")
+                        Text("Let's make sure conditions are right for an accurate test.", tableName: "Fork")
                             .font(.subheadline)
                             .foregroundColor(.secondary)
                             .multilineTextAlignment(.center)
@@ -68,16 +68,17 @@ extension CarbRatioCalibration {
 
                     // Current Carb Ratio Info
                     VStack(spacing: 8) {
-                        Text("Current Carb Ratio")
+                        Text("Current Carb Ratio", tableName: "Fork")
                             .font(.subheadline)
                             .foregroundColor(.secondary)
 
-                        Text("\(state.currentCarbRatio.formatted(.number.precision(.fractionLength(1)))) g/U")
+                        Text("\(state.currentCarbRatio.formatted(.number.precision(.fractionLength(1)))) g/U", tableName: "Fork")
                             .font(.title)
                             .fontWeight(.bold)
 
                         Text(
-                            "1 unit of insulin covers \(state.currentCarbRatio.formatted(.number.precision(.fractionLength(1))))g of carbs"
+                            "1 unit of insulin covers \(state.currentCarbRatio.formatted(.number.precision(.fractionLength(1))))g of carbs",
+                            tableName: "Fork"
                         )
                         .font(.caption)
                         .foregroundColor(.secondary)
@@ -93,7 +94,7 @@ extension CarbRatioCalibration {
                         Button {
                             state.requestBeginPrep()
                         } label: {
-                            Text("Begin Prep")
+                            Text("Begin Prep", tableName: "Fork")
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.testPrimary)
@@ -101,14 +102,15 @@ extension CarbRatioCalibration {
                     }
                 }
             }
-            .alert("Begin Calibration Prep?", isPresented: $state.showPrepConfirmation) {
+            .alert(String(localized: "Begin Calibration Prep?", table: "Fork"), isPresented: $state.showPrepConfirmation) {
                 Button("Cancel", role: .cancel) {}
-                Button("Begin Prep") {
+                Button(String(localized: "Begin Prep", table: "Fork")) {
                     Task { await state.confirmBeginPrep() }
                 }
             } message: {
                 Text(
-                    "During prep, a 'Calibration Mode' override will be activated to disable Super Micro Boluses (SMB). Your basal rate will continue normally. The override will be removed when the test completes or is cancelled. Any currently active override will be replaced."
+                    "During prep, a 'Calibration Mode' override will be activated to disable Super Micro Boluses (SMB). Your basal rate will continue normally. The override will be removed when the test completes or is cancelled. Any currently active override will be replaced.",
+                    tableName: "Fork"
                 )
             }
             .sheet(isPresented: $showInfoSheet) {
@@ -124,11 +126,12 @@ extension CarbRatioCalibration {
                     VStack(alignment: .leading, spacing: 20) {
                         // Overview
                         VStack(alignment: .leading, spacing: 8) {
-                            Label("What is this?", systemImage: "questionmark.circle.fill")
+                            Label(String(localized: "What is this?", table: "Fork"), systemImage: "questionmark.circle.fill")
                                 .font(.headline)
 
                             Text(
-                                "This test checks whether your Carb Ratio (CR) setting is accurate by measuring how your glucose responds to a known amount of carbs and insulin."
+                                "This test checks whether your Carb Ratio (CR) setting is accurate by measuring how your glucose responds to a known amount of carbs and insulin.",
+                                tableName: "Fork"
                             )
                             .font(.subheadline)
                             .foregroundColor(.secondary)
@@ -138,7 +141,7 @@ extension CarbRatioCalibration {
 
                         // Steps
                         VStack(alignment: .leading, spacing: 16) {
-                            Label("How it works", systemImage: "list.number")
+                            Label(String(localized: "How it works", table: "Fork"), systemImage: "list.number")
                                 .font(.headline)
 
                             stepRow(
@@ -176,7 +179,7 @@ extension CarbRatioCalibration {
 
                         // Key details
                         VStack(alignment: .leading, spacing: 8) {
-                            Label("Key details", systemImage: "info.circle.fill")
+                            Label(String(localized: "Key details", table: "Fork"), systemImage: "info.circle.fill")
                                 .font(.headline)
 
                             bulletPoint("Your basal rate continues normally throughout the test.")
@@ -188,7 +191,7 @@ extension CarbRatioCalibration {
                     }
                     .padding()
                 }
-                .navigationTitle("Calibration Info")
+                .navigationTitle(String(localized: "Calibration Info", table: "Fork"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {

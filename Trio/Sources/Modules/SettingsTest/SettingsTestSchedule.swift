@@ -200,7 +200,7 @@ enum SettingsTestSchedule {
         formatter: DateFormatter = timeFormatter
     ) -> String {
         if entry.startMinutes == 0, entry.endMinutes == 1440 {
-            return inSentence ? String(localized: "all day") : String(localized: "All day")
+            return inSentence ? String(localized: "all day", table: "Fork") : String(localized: "All day", table: "Fork")
         }
         let start = timeText(minutes: entry.startMinutes, formatter: formatter)
         let end = timeText(minutes: entry.endMinutes, formatter: formatter)

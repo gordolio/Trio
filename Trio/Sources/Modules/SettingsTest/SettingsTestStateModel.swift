@@ -135,7 +135,7 @@ extension SettingsTest {
                 warning(.settings, "SettingsTest: couldn't turn off the carb ratio test's override", error: error)
                 await MainActor.run {
                     carbRatioEndError = String(
-                        localized: "Trio couldn't turn off the test's Calibration Mode override. Try again."
+                        localized: "Trio couldn't turn off the test's Calibration Mode override. Try again.", table: "Fork"
                     )
                 }
                 return

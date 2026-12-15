@@ -15,28 +15,32 @@ extension AIServiceSettings {
         var body: some View {
             Form {
                 Section(
-                    header: Text("Image Classifier"),
+                    header: Text("Image Classifier", tableName: "Fork"),
                     footer: Text(
-                        "Classifies each photo once. Clear nutrition labels use the fast label model; food uses your default food analysis model. Uncertain results or classifier errors use the default model."
+                        "Classifies each photo once. Clear nutrition labels use the fast label model; food uses your default food analysis model. Uncertain results or classifier errors use the default model.",
+                        tableName: "Fork"
                     )
                 ) {
-                    Toggle("Experimental image routing", isOn: $state.imageClassifierConfiguration.enabled)
+                    Toggle(
+                        String(localized: "Experimental image routing", table: "Fork"),
+                        isOn: $state.imageClassifierConfiguration.enabled
+                    )
                     NavigationLink {
                         Form {
                             Section {
                                 if let error = state.decisionCatalogError {
                                     Text(error).foregroundStyle(.secondary)
                                 }
-                                if state.isLoadingCatalog { ProgressView("Loading Models…") }
-                                Button("Refresh Models") {
+                                if state.isLoadingCatalog { ProgressView(String(localized: "Loading Models…", table: "Fork")) }
+                                Button(String(localized: "Refresh Models", table: "Fork")) {
                                     Task { await state.refreshCatalog(forceRefresh: true) }
                                 }
                                 .disabled(state.isLoadingCatalog)
                                 if !state.decisionModels
                                     .contains(where: { $0.id == state.imageClassifierConfiguration.modelID })
                                 {
-                                    Text("Selected: \(state.imageClassifierConfiguration.modelID)")
-                                    Text("Selected model is unavailable in the image decision catalog.")
+                                    Text("Selected: \(state.imageClassifierConfiguration.modelID)", tableName: "Fork")
+                                    Text("Selected model is unavailable in the image decision catalog.", tableName: "Fork")
                                         .foregroundStyle(.secondary)
                                 }
                                 ForEach(state.decisionModels) { model in
@@ -62,11 +66,11 @@ extension AIServiceSettings {
                         }
                         .scrollContentBackground(.hidden)
                         .background(appState.trioBackgroundColor(for: colorScheme))
-                        .navigationTitle("Image Decision Model")
+                        .navigationTitle(String(localized: "Image Decision Model", table: "Fork"))
                         .navigationBarTitleDisplayMode(.inline)
                     } label: {
                         LabeledContent(
-                            "Decision Model",
+                            String(localized: "Decision Model", table: "Fork"),
                             value: state.decisionModels.first(where: { $0.id == state.imageClassifierConfiguration.modelID })?
                                 .name ?? state.imageClassifierConfiguration.modelID
                         )
@@ -98,12 +102,12 @@ extension AIServiceSettings {
                         }
                         .scrollContentBackground(.hidden)
                         .background(appState.trioBackgroundColor(for: colorScheme))
-                        .navigationTitle("Nutrition Label Model")
+                        .navigationTitle(String(localized: "Nutrition Label Model", table: "Fork"))
                         .navigationBarTitleDisplayMode(.inline)
-                        .searchable(text: $labelModelSearch, prompt: "Search Models")
+                        .searchable(text: $labelModelSearch, prompt: String(localized: "Search Models", table: "Fork"))
                     } label: {
                         LabeledContent(
-                            "Nutrition Label Model",
+                            String(localized: "Nutrition Label Model", table: "Fork"),
                             value: state.imageClassifierConfiguration.nutritionLabelModelID.openRouterShortDisplayName
                         )
                     }
@@ -111,9 +115,10 @@ extension AIServiceSettings {
                 .listRowBackground(Color.chart)
 
                 Section(
-                    header: Text("Food Analysis Models"),
+                    header: Text("Food Analysis Models", tableName: "Fork"),
                     footer: Text(
-                        "Choose 1 to 4 OpenRouter models and set each model's reasoning effort. Higher effort can take longer and use more tokens. Options update from the model catalog. Pull to refresh. Drag to set tab order and tap the checkmark to choose the default model."
+                        "Choose 1 to 4 OpenRouter models and set each model's reasoning effort. Higher effort can take longer and use more tokens. Options update from the model catalog. Pull to refresh. Drag to set tab order and tap the checkmark to choose the default model.",
+                        tableName: "Fork"
                     )
                 ) {
                     ForEach(state.modelConfiguration.selectedModelIDs, id: \.self) { modelID in
@@ -128,10 +133,10 @@ extension AIServiceSettings {
                         if state.isLoadingCatalog {
                             HStack(spacing: 8) {
                                 ProgressView()
-                                Text("Loading Models…")
+                                Text("Loading Models…", tableName: "Fork")
                             }
                         } else {
-                            Label("Add Model", systemImage: "plus.circle")
+                            Label(String(localized: "Add Model", table: "Fork"), systemImage: "plus.circle")
                         }
                     }
                     .disabled(
@@ -142,18 +147,20 @@ extension AIServiceSettings {
                 .listRowBackground(Color.chart)
 
                 Section(
-                    header: Text("Response Speed"),
+                    header: Text("Response Speed", tableName: "Fork"),
                     footer: Text(
-                        "Requests faster processing when available. Fast mode may cost more. OpenRouter falls back to standard processing if fast capacity is unavailable."
+                        "Requests faster processing when available. Fast mode may cost more. OpenRouter falls back to standard processing if fast capacity is unavailable.",
+                        tableName: "Fork"
                     )
                 ) {
-                    Toggle("Use Fast mode", isOn: $state.modelConfiguration.fastModeEnabled)
+                    Toggle(String(localized: "Use Fast mode", table: "Fork"), isOn: $state.modelConfiguration.fastModeEnabled)
                 }
                 .listRowBackground(Color.chart)
 
-                Section("About Model Choices") {
+                Section(String(localized: "About Model Choices", table: "Fork")) {
                     Text(
-                        "Models differ in capabilities, price, latency, retention policies, and downstream providers. OpenRouter catalog metadata can change; verify a model's provider terms before sending health-related images."
+                        "Models differ in capabilities, price, latency, retention policies, and downstream providers. OpenRouter catalog metadata can change; verify a model's provider terms before sending health-related images.",
+                        tableName: "Fork"
                     )
                     .font(.footnote)
                     .foregroundStyle(.secondary)
@@ -163,13 +170,14 @@ extension AIServiceSettings {
                 AIPromptSettingsView()
 
                 Section(
-                    header: Text("Model Execution"),
+                    header: Text("Model Execution", tableName: "Fork"),
                     footer: Text(
-                        "Off loads the default model first and other model tabs only when opened. On starts every configured model immediately and may increase cost."
+                        "Off loads the default model first and other model tabs only when opened. On starts every configured model immediately and may increase cost.",
+                        tableName: "Fork"
                     ),
                     content: {
                         Toggle(
-                            "Run all models immediately",
+                            String(localized: "Run all models immediately", table: "Fork"),
                             isOn: $state.modelConfiguration.runAllModelsSimultaneously
                         )
                     }
@@ -177,7 +185,7 @@ extension AIServiceSettings {
                 .listRowBackground(Color.chart)
 
                 Section(
-                    header: Text("API Key Status"),
+                    header: Text("API Key Status", tableName: "Fork"),
                     content: {
                         keyStatusRow(
                             label: "OpenRouter",
@@ -190,7 +198,7 @@ extension AIServiceSettings {
             .settingsHighlightScroll()
             .scrollContentBackground(.hidden)
             .background(appState.trioBackgroundColor(for: colorScheme))
-            .navigationTitle("AI")
+            .navigationTitle(String(localized: "AI", table: "Fork"))
             .navigationBarTitleDisplayMode(.automatic)
             .toolbar { EditButton() }
             .onAppear(perform: configureView)
@@ -217,7 +225,8 @@ extension AIServiceSettings {
                     .buttonStyle(.plain)
                     .accessibilityLabel(
                         state.modelConfiguration
-                            .defaultModelID == modelID ? "Default model" : "Make default model"
+                            .defaultModelID == modelID ? String(localized: "Default model", table: "Fork") :
+                            String(localized: "Make default model", table: "Fork")
                     )
 
                     VStack(alignment: .leading, spacing: 3) {
@@ -234,21 +243,21 @@ extension AIServiceSettings {
                     Spacer()
                 }
                 if let model, !model.availableReasoningEfforts.isEmpty {
-                    Picker("Reasoning effort", selection: Binding<OpenRouterReasoningEffort?>(
+                    Picker(String(localized: "Reasoning effort", table: "Fork"), selection: Binding<OpenRouterReasoningEffort?>(
                         get: { state.modelConfiguration.reasoningEffort(for: modelID, model: state.model(for: modelID)) },
                         set: { state.setReasoningEffort($0, for: modelID) }
                     )) {
-                        Text("Model default").tag(OpenRouterReasoningEffort?.none)
+                        Text("Model default", tableName: "Fork").tag(OpenRouterReasoningEffort?.none)
                         ForEach(model.availableReasoningEfforts, id: \.self) { effort in
                             Text(effort.title).tag(Optional(effort))
                         }
                     }
                     .pickerStyle(.menu)
-                    .accessibilityLabel("Reasoning effort for \(model.name)")
+                    .accessibilityLabel(String(localized: "Reasoning effort for \(model.name)", table: "Fork"))
                 } else {
                     Text(
-                        model == nil ? "Refresh the catalog to load effort options." :
-                            "This model does not offer effort selection."
+                        model == nil ? String(localized: "Refresh the catalog to load effort options.", table: "Fork") :
+                            String(localized: "This model does not offer effort selection.", table: "Fork")
                     )
                     .font(.footnote)
                     .foregroundStyle(.secondary)
@@ -264,21 +273,24 @@ extension AIServiceSettings {
             if let frontierOption {
                 let resolvedID = model?.id ?? frontierOption.fallbackModelID
                 return String(
-                    format: String(localized: "Tracks %@ weekly · %@"),
+                    format: String(localized: "Tracks %@ weekly · %@", table: "Fork"),
                     frontierOption.providerName,
                     resolvedID
                 )
             }
             return model.map { "\($0.providerName) · \($0.id)" } ??
-                String(localized: "Unavailable in current catalog · \(modelID)")
+                String(localized: "Unavailable in current catalog · \(modelID)", table: "Fork")
         }
 
         private func keyStatusRow(label: String, configured: Bool) -> some View {
             HStack {
                 Text(label)
                 Spacer()
-                Text(configured ? "Configured" : "Not configured")
-                    .foregroundColor(configured ? .green : .secondary)
+                Text(
+                    configured ? String(localized: "Configured", table: "Fork") :
+                        String(localized: "Not configured", table: "Fork")
+                )
+                .foregroundColor(configured ? .green : .secondary)
             }
         }
 
@@ -385,8 +397,8 @@ private struct ModelPickerView: View {
                 }
             }
             .background(Color(.systemGroupedBackground))
-            .searchable(text: $searchText, prompt: "Search models")
-            .navigationTitle("OpenRouter Models")
+            .searchable(text: $searchText, prompt: String(localized: "Search models", table: "Fork"))
+            .navigationTitle(String(localized: "OpenRouter Models", table: "Fork"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -397,7 +409,7 @@ private struct ModelPickerView: View {
                         Image(systemName: favoritesOnly ? "star.fill" : "star")
                     }
                     Menu {
-                        Picker("Provider", selection: $selectedProvider) {
+                        Picker(String(localized: "Provider", table: "Fork"), selection: $selectedProvider) {
                             ForEach(providers, id: \.self) { Text($0).tag($0) }
                         }
                     } label: {
@@ -407,9 +419,9 @@ private struct ModelPickerView: View {
             }
             .overlay {
                 if state.isLoadingCatalog, models.isEmpty {
-                    ProgressView("Loading OpenRouter models…")
+                    ProgressView(String(localized: "Loading OpenRouter models…", table: "Fork"))
                 } else if filteredFrontierOptions.isEmpty, filteredModels.isEmpty {
-                    Text("No compatible models match these filters.")
+                    Text("No compatible models match these filters.", tableName: "Fork")
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                         .padding()
@@ -445,7 +457,7 @@ private struct FrontierModelOptionRow: View {
                     Text(resolvedModel?.name ?? option.fallbackModelID.openRouterShortDisplayName)
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                    Text("Updates from the cached OpenRouter catalog at most once a week.")
+                    Text("Updates from the cached OpenRouter catalog at most once a week.", tableName: "Fork")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
@@ -473,7 +485,10 @@ private struct ModelCatalogRow: View {
                     .frame(minWidth: 44, minHeight: 44)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(isFavorite ? "Remove favorite" : "Add favorite")
+            .accessibilityLabel(
+                isFavorite ? String(localized: "Remove favorite", table: "Fork") :
+                    String(localized: "Add favorite", table: "Fork")
+            )
 
             Button(action: onSelect) {
                 VStack(alignment: .leading, spacing: 6) {
@@ -486,10 +501,10 @@ private struct ModelCatalogRow: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     HStack(spacing: 10) {
-                        Label("Vision", systemImage: "eye")
-                        Label("Structured", systemImage: "curlybraces")
+                        Label(String(localized: "Vision", table: "Fork"), systemImage: "eye")
+                        Label(String(localized: "Structured", table: "Fork"), systemImage: "curlybraces")
                         if let context = model.contextLength {
-                            Label("\(context / 1000)K", systemImage: "text.word.spacing")
+                            Label(String(localized: "\(context / 1000)K", table: "Fork"), systemImage: "text.word.spacing")
                         }
                     }
                     .font(.caption2)
@@ -497,7 +512,7 @@ private struct ModelCatalogRow: View {
                     if let input = model.pricePerMillionTokens(model.pricing?.prompt),
                        let output = model.pricePerMillionTokens(model.pricing?.completion)
                     {
-                        Text("$\(input) input / $\(output) output per 1M tokens")
+                        Text("$\(input) input / $\(output) output per 1M tokens", tableName: "Fork")
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     }
@@ -528,10 +543,11 @@ private struct AIPromptSettingsView: View {
 
     var body: some View {
         Section(
-            header: Text("AI Prompts")
+            header: Text("AI Prompts", tableName: "Fork")
                 .settingsSearchTarget(label: "AI Prompts"),
             footer: Text(
-                "Streaming Food Analysis is the main image prompt. Food Description Context is its optional addendum when the user supplies more information."
+                "Streaming Food Analysis is the main image prompt. Food Description Context is its optional addendum when the user supplies more information.",
+                tableName: "Fork"
             ),
             content: {
                 NavigationLink {
@@ -539,7 +555,7 @@ private struct AIPromptSettingsView: View {
                 } label: {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(AIPromptSettings.Prompt.streamingFoodAnalysis.title)
-                        Text("Primary prompt")
+                        Text("Primary prompt", tableName: "Fork")
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }
@@ -551,7 +567,7 @@ private struct AIPromptSettingsView: View {
                 } label: {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(AIPromptSettings.Prompt.foodUserContext.title)
-                        Text("Optional description addendum")
+                        Text("Optional description addendum", tableName: "Fork")
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }
@@ -562,9 +578,10 @@ private struct AIPromptSettingsView: View {
         .listRowBackground(Color.chart)
 
         Section(
-            header: Text("Supporting Prompts"),
+            header: Text("Supporting Prompts", tableName: "Fork"),
             footer: Text(
-                "Used for corrections, conversation, intent detection, and restaurant or published-nutrition workflows."
+                "Used for corrections, conversation, intent detection, and restaurant or published-nutrition workflows.",
+                tableName: "Fork"
             ),
             content: {
                 ForEach(supportingPrompts) { prompt in
@@ -595,7 +612,7 @@ private struct AIPromptEditor: View {
 
     var body: some View {
         Form {
-            Section("When This Prompt Is Used") {
+            Section(String(localized: "When This Prompt Is Used", table: "Fork")) {
                 Text(prompt.usageDescription)
                     .foregroundColor(.secondary)
             }
@@ -603,8 +620,8 @@ private struct AIPromptEditor: View {
 
             if !prompt.placeholders.isEmpty {
                 Section(
-                    header: Text("Available Placeholders"),
-                    footer: Text("Keep any placeholders needed to include live context in the request.")
+                    header: Text("Available Placeholders", tableName: "Fork"),
+                    footer: Text("Keep any placeholders needed to include live context in the request.", tableName: "Fork")
                 ) {
                     ForEach(prompt.placeholders) { placeholder in
                         VStack(alignment: .leading, spacing: 4) {
@@ -620,16 +637,16 @@ private struct AIPromptEditor: View {
             }
 
             if !prompt.examples.isEmpty {
-                Section("Example User Messages") {
+                Section(String(localized: "Example User Messages", table: "Fork")) {
                     ForEach(prompt.examples, id: \.self) { example in
-                        Text("\"\(example)\"")
+                        Text("\"\(example)\"", tableName: "Fork")
                             .foregroundColor(.secondary)
                     }
                 }
                 .listRowBackground(Color.chart)
             }
 
-            Section("Prompt") {
+            Section(String(localized: "Prompt", table: "Fork")) {
                 TextEditor(text: $promptText)
                     .keyboardType(.asciiCapable)
                     .font(.system(.subheadline, design: .monospaced))

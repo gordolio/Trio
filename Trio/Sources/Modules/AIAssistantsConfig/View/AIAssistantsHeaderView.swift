@@ -13,11 +13,12 @@ extension AIAssistantsConfig {
                         ),
                         size: 64
                     )
-                    Text("AI Assistants")
+                    Text("AI Assistants", tableName: "Fork")
                         .font(.title2.bold())
                         .accessibilityAddTraits(.isHeader)
                     Text(
-                        "Ask ChatGPT, Claude or Grok about your glucose and insulin, or have them log a meal for you to approve."
+                        "Ask ChatGPT, Claude or Grok about your glucose and insulin, or have them log a meal for you to approve.",
+                        tableName: "Fork"
                     )
                     .font(.subheadline)
                     .foregroundStyle(.secondary)

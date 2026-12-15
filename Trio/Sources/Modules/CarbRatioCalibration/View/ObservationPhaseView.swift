@@ -18,11 +18,11 @@ extension CarbRatioCalibration {
                             .font(.system(size: 48))
                             .foregroundColor(.blue)
 
-                        Text("Test in Progress")
+                        Text("Test in Progress", tableName: "Fork")
                             .font(.title2)
                             .fontWeight(.semibold)
 
-                        Text("Monitoring your glucose response. You'll be notified when results are ready.")
+                        Text("Monitoring your glucose response. You'll be notified when results are ready.", tableName: "Fork")
                             .font(.subheadline)
                             .foregroundColor(.secondary)
                             .multilineTextAlignment(.center)
@@ -31,7 +31,7 @@ extension CarbRatioCalibration {
 
                     // Countdown timer
                     VStack(spacing: 12) {
-                        Text("Time Remaining")
+                        Text("Time Remaining", tableName: "Fork")
                             .font(.caption)
                             .foregroundColor(.secondary)
 
@@ -60,7 +60,7 @@ extension CarbRatioCalibration {
 
                     // Test details
                     VStack(spacing: 16) {
-                        Text("Test Details")
+                        Text("Test Details", tableName: "Fork")
                             .font(.headline)
 
                         HStack(spacing: 24) {
@@ -91,7 +91,7 @@ extension CarbRatioCalibration {
 
                     // Instructions
                     VStack(alignment: .leading, spacing: 12) {
-                        Text("During the Test")
+                        Text("During the Test", tableName: "Fork")
                             .font(.headline)
 
                         instructionRow(icon: "xmark.circle", text: "Do not eat anything", color: .red)
@@ -111,7 +111,7 @@ extension CarbRatioCalibration {
                                 await state.completeObservation()
                             }
                         } label: {
-                            Text("View Results")
+                            Text("View Results", tableName: "Fork")
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.testPrimary)
@@ -121,24 +121,25 @@ extension CarbRatioCalibration {
                     Button(role: .destructive) {
                         showCancelConfirmation = true
                     } label: {
-                        Text("Cancel Test")
+                        Text("Cancel Test", tableName: "Fork")
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.testSecondary)
                 }
             }
             .confirmationDialog(
-                "Cancel Calibration Test?",
+                String(localized: "Cancel Calibration Test?", table: "Fork"),
                 isPresented: $showCancelConfirmation,
                 titleVisibility: .visible
             ) {
-                Button("Cancel Test", role: .destructive) {
+                Button(String(localized: "Cancel Test", table: "Fork"), role: .destructive) {
                     Task { await state.cancelTest() }
                 }
                 Button("Continue", role: .cancel) {}
             } message: {
                 Text(
-                    "This will cancel the calibration test, deactivate the calibration override, and restore your previous settings. Any progress will be lost."
+                    "This will cancel the calibration test, deactivate the calibration override, and restore your previous settings. Any progress will be lost.",
+                    tableName: "Fork"
                 )
             }
             .onReceive(timer) { _ in

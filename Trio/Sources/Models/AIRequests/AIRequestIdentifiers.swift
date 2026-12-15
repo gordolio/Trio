@@ -70,7 +70,11 @@ enum AIRequestIdentifiers {
     static func watchCategories() -> Set<UNNotificationCategory> {
         let review = UNNotificationAction(
             identifier: actionReview,
-            title: String(localized: "Review", comment: "Open an AI assistant's request on the watch to review it"),
+            title: String(
+                localized: "Review",
+                table: "Fork",
+                comment: "Open an AI assistant's request on the watch to review it"
+            ),
             options: [.foreground]
         )
 

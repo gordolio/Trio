@@ -67,7 +67,11 @@ struct PublishedSourceVerificationView: View {
                         }) {
                             HStack(spacing: 6) {
                                 Image(systemName: "xmark.circle.fill")
-                                Text("Reject", comment: "Button to reject published nutrition value and use AI estimate instead")
+                                Text(
+                                    "Reject",
+                                    tableName: "Fork",
+                                    comment: "Button to reject published nutrition value and use AI estimate instead"
+                                )
                             }
                             .font(.body.weight(.medium))
                             .frame(maxWidth: .infinity)
@@ -82,7 +86,7 @@ struct PublishedSourceVerificationView: View {
                         }) {
                             HStack(spacing: 6) {
                                 Image(systemName: "checkmark.circle.fill")
-                                Text("Accept", comment: "Button to accept the published nutrition value")
+                                Text("Accept", tableName: "Fork", comment: "Button to accept the published nutrition value")
                             }
                             .font(.body.weight(.semibold))
                             .frame(maxWidth: .infinity)
@@ -96,7 +100,11 @@ struct PublishedSourceVerificationView: View {
                 .background(Color(.systemGroupedBackground))
             }
             .navigationTitle(
-                Text("Published Nutrition Facts", comment: "Title for the published nutrition source verification sheet")
+                Text(
+                    "Published Nutrition Facts",
+                    tableName: "Fork",
+                    comment: "Title for the published nutrition source verification sheet"
+                )
             )
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -10,10 +10,10 @@ struct GlucoseTabletSimulationSection: View {
     @State private var takenDate = GlucoseTabletSimulation().takenDate
 
     var body: some View {
-        Section(header: Text("Glucose Tablet Simulation")) {
+        Section(header: Text("Glucose Tablet Simulation", tableName: "Fork")) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Text("Target Delta at 90 min:").bold()
+                    Text("Target Delta at 90 min:", tableName: "Fork").bold()
                     Spacer()
                     Text(signed(targetDelta)).bold()
                     Text(units.rawValue).foregroundStyle(Color.secondary)
@@ -27,13 +27,13 @@ struct GlucoseTabletSimulationSection: View {
                     .padding(.vertical)
 
                 HStack(spacing: 8) {
-                    Button("Correct (0)") { targetDelta = 0 }
+                    Button(String(localized: "Correct (0)", table: "Fork")) { targetDelta = 0 }
                         .buttonStyle(.bordered)
                         .font(.caption)
-                    Button("Strong (-25)") { targetDelta = -25 }
+                    Button(String(localized: "Strong (-25)", table: "Fork")) { targetDelta = -25 }
                         .buttonStyle(.bordered)
                         .font(.caption)
-                    Button("Weak (+25)") { targetDelta = 25 }
+                    Button(String(localized: "Weak (+25)", table: "Fork")) { targetDelta = 25 }
                         .buttonStyle(.bordered)
                         .font(.caption)
                 }
@@ -51,7 +51,8 @@ struct GlucoseTabletSimulationSection: View {
                         tabletControl(now: context.date)
 
                         Text(
-                            "The tablet starts a glucose response curve that peaks at ~30 min and reaches the target delta at 90 min. The effect clears automatically after 120 min."
+                            "The tablet starts a glucose response curve that peaks at ~30 min and reaches the target delta at 90 min. The effect clears automatically after 120 min.",
+                            tableName: "Fork"
                         )
                         .font(.footnote)
                         .foregroundStyle(Color.secondary)
@@ -70,15 +71,18 @@ struct GlucoseTabletSimulationSection: View {
     @ViewBuilder private var explanation: some View {
         if targetDelta > 0 {
             Text(
-                "Glucose will rise, then partially come back down, settling at +\(Int(targetDelta)) mg/dL after 90 min. Calibration will suggest lowering your CR (ratio too weak)."
+                "Glucose will rise, then partially come back down, settling at +\(Int(targetDelta)) mg/dL after 90 min. Calibration will suggest lowering your CR (ratio too weak).",
+                tableName: "Fork"
             )
         } else if targetDelta < 0 {
             Text(
-                "Glucose will rise from carbs, then insulin pulls it below baseline to \(Int(targetDelta)) mg/dL after 90 min. Calibration will suggest raising your CR (ratio too strong)."
+                "Glucose will rise from carbs, then insulin pulls it below baseline to \(Int(targetDelta)) mg/dL after 90 min. Calibration will suggest raising your CR (ratio too strong).",
+                tableName: "Fork"
             )
         } else {
             Text(
-                "Glucose will rise from carbs then return to baseline by 90 min. Calibration will confirm your CR is correct."
+                "Glucose will rise from carbs then return to baseline by 90 min. Calibration will confirm your CR is correct.",
+                tableName: "Fork"
             )
         }
     }
@@ -88,7 +92,7 @@ struct GlucoseTabletSimulationSection: View {
             HStack {
                 Image(systemName: "pills.fill")
                     .foregroundStyle(.green)
-                Text("Tablet Active")
+                Text("Tablet Active", tableName: "Fork")
                     .bold()
                     .foregroundStyle(.green)
                 Spacer()
@@ -106,7 +110,7 @@ struct GlucoseTabletSimulationSection: View {
                 tablet.take()
                 takenDate = tablet.takenDate
             } label: {
-                Label("Simulate Glucose Tablet", systemImage: "pills.fill")
+                Label(String(localized: "Simulate Glucose Tablet", table: "Fork"), systemImage: "pills.fill")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
@@ -116,7 +120,7 @@ struct GlucoseTabletSimulationSection: View {
 
     private func preview(now: Date) -> some View {
         VStack(spacing: 8) {
-            Text("BG Preview")
+            Text("BG Preview", tableName: "Fork")
                 .font(.subheadline)
                 .fontWeight(.medium)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -128,11 +132,14 @@ struct GlucoseTabletSimulationSection: View {
                     .foregroundStyle(.secondary)
                     .font(.caption)
 
-                previewValue("Next (5 min)", glucose(at: now.addingTimeInterval(300)).formatted(for: units))
+                previewValue(
+                    String(localized: "Next (5 min)", table: "Fork"),
+                    glucose(at: now.addingTimeInterval(300)).formatted(for: units)
+                )
 
                 if isActive(at: now) {
                     let offset = tablet.effect(at: now)
-                    previewValue("Tablet Effect", signed(offset))
+                    previewValue(String(localized: "Tablet Effect", table: "Fork"), signed(offset))
                         .foregroundStyle(offset > 0 ? .red : offset < 0 ? .blue : .primary)
                 }
             }
@@ -141,7 +148,7 @@ struct GlucoseTabletSimulationSection: View {
         .padding(.bottom)
     }
 
-    private func previewValue(_ title: LocalizedStringKey, _ value: String) -> some View {
+    private func previewValue(_ title: String, _ value: String) -> some View {
         VStack(spacing: 2) {
             Text(title)
                 .font(.caption2)

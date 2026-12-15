@@ -37,29 +37,30 @@ extension AIAssistantsConfig {
         }
 
         var steps: [String] {
-            let signIn = String(localized: "Sign in with Apple using this same Apple ID, then allow access.")
-            let check = String(localized: "Ask \"What's my glucose?\" to check it works.")
+            let signIn = String(localized: "Sign in with Apple using this same Apple ID, then allow access.", table: "Fork")
+            let check = String(localized: "Ask \"What's my glucose?\" to check it works.", table: "Fork")
             switch self {
             case .claude:
                 return [
-                    String(localized: "On claude.ai, open Customize, then Connectors."),
-                    String(localized: "Choose Add, then Add custom connector, and paste the connector URL."),
+                    String(localized: "On claude.ai, open Customize, then Connectors.", table: "Fork"),
+                    String(localized: "Choose Add, then Add custom connector, and paste the connector URL.", table: "Fork"),
                     signIn,
                     check
                 ]
             case .chatGPT:
                 return [
-                    String(localized: "On chatgpt.com, open Plugins, choose +, then Add custom MCP server."),
+                    String(localized: "On chatgpt.com, open Plugins, choose +, then Add custom MCP server.", table: "Fork"),
                     String(
-                        localized: "Paste the connector URL as the server URL, choose OAuth, then create the plugin and install it."
+                        localized: "Paste the connector URL as the server URL, choose OAuth, then create the plugin and install it.",
+                        table: "Fork"
                     ),
                     signIn,
-                    String(localized: "In a new chat, type @, pick the plugin, and ask \"What's my glucose?\"")
+                    String(localized: "In a new chat, type @, pick the plugin, and ask \"What's my glucose?\"", table: "Fork")
                 ]
             case .grok:
                 return [
-                    String(localized: "On grok.com, open Connectors."),
-                    String(localized: "Choose New Connector, then Custom, and paste the connector URL."),
+                    String(localized: "On grok.com, open Connectors.", table: "Fork"),
+                    String(localized: "Choose New Connector, then Custom, and paste the connector URL.", table: "Fork"),
                     signIn,
                     check
                 ]
@@ -69,13 +70,20 @@ extension AIAssistantsConfig {
         var note: String {
             switch self {
             case .claude:
-                return String(localized: "Claude on your phone, laptop and the web share the connector once it's added.")
+                return String(
+                    localized: "Claude on your phone, laptop and the web share the connector once it's added.",
+                    table: "Fork"
+                )
             case .chatGPT:
                 return String(
-                    localized: "Custom MCP servers are added on chatgpt.com in a browser, and need a ChatGPT plan that allows them."
+                    localized: "Custom MCP servers are added on chatgpt.com in a browser, and need a ChatGPT plan that allows them.",
+                    table: "Fork"
                 )
             case .grok:
-                return String(localized: "On Grok Business or Enterprise, an admin adds the connector for your team first.")
+                return String(
+                    localized: "On Grok Business or Enterprise, an admin adds the connector for your team first.",
+                    table: "Fork"
+                )
             }
         }
     }
@@ -93,25 +101,25 @@ extension AIAssistantsConfig {
     static let questionGroups = [
         // get_status
         QuestionGroup(
-            title: String(localized: "Glucose and loop"),
+            title: String(localized: "Glucose and loop", table: "Fork"),
             symbol: "drop.fill",
             tint: .red,
             questions: [
-                String(localized: "What's my glucose?"),
-                String(localized: "How much insulin is on board?"),
-                String(localized: "Is Trio looping?"),
-                String(localized: "Am I trending up or down?")
+                String(localized: "What's my glucose?", table: "Fork"),
+                String(localized: "How much insulin is on board?", table: "Fork"),
+                String(localized: "Is Trio looping?", table: "Fork"),
+                String(localized: "Am I trending up or down?", table: "Fork")
             ]
         ),
         // get_recent_treatments, which covers the last 1–24 hours
         QuestionGroup(
-            title: String(localized: "Meals and boluses"),
+            title: String(localized: "Meals and boluses", table: "Fork"),
             symbol: "fork.knife",
             tint: .orange,
             questions: [
-                String(localized: "What did I eat today?"),
-                String(localized: "When was my last bolus?"),
-                String(localized: "How many carbs in the last 6 hours?")
+                String(localized: "What did I eat today?", table: "Fork"),
+                String(localized: "When was my last bolus?", table: "Fork"),
+                String(localized: "How many carbs in the last 6 hours?", table: "Fork")
             ]
         )
     ]

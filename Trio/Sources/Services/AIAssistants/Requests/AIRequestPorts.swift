@@ -17,7 +17,7 @@ extension AIMealRequest {
     /// The note its carbs entry is logged with: who asked, and the meal.
     var note: String {
         String(
-            localized: "AI: \(source) \u{2013} \(description)",
+            localized: "AI: \(source) \u{2013} \(description)", table: "Fork",
             comment: "Note of a carbs entry an AI assistant asked for: the assistant's name, an en dash, and the meal"
         )
     }

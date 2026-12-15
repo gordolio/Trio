@@ -193,7 +193,7 @@ struct SettingsTestFormulaCard: View {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Image(systemName: "gearshape")
                         .accessibilityHidden(true)
-                    Text("Blue values come from your settings")
+                    Text("Blue values come from your settings", tableName: "Fork")
                 }
                 .font(.footnote)
                 .foregroundStyle(.secondary)
@@ -204,7 +204,7 @@ struct SettingsTestFormulaCard: View {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text(verbatim: "≈")
                         .accessibilityHidden(true)
-                    Text("Rounded to show. Trio works from the exact numbers.")
+                    Text("Rounded to show. Trio works from the exact numbers.", tableName: "Fork")
                 }
                 .font(.footnote)
                 .foregroundStyle(.secondary)
@@ -229,15 +229,15 @@ struct SettingsTestFormulaCard: View {
         func spoken(_ term: SettingsTestFormulaTerm) -> String {
             let unit = term.spokenUnit ?? UnitSpelling.spoken(term.unit)
             let said = [term.label, term.value, unit].filter { !$0.isEmpty }.joined(separator: " ")
-            return term.fromSettings ? said + ", " + String(localized: "from your settings") : said
+            return term.fromSettings ? said + ", " + String(localized: "from your settings", table: "Fork") : said
         }
         func word(for symbol: String) -> String {
             switch symbol {
-            case "÷": return String(localized: "divided by")
-            case "×": return String(localized: "times")
-            case "+": return String(localized: "plus")
+            case "÷": return String(localized: "divided by", table: "Fork")
+            case "×": return String(localized: "times", table: "Fork")
+            case "+": return String(localized: "plus", table: "Fork")
             case "-",
-                 "−": return String(localized: "minus")
+                 "−": return String(localized: "minus", table: "Fork")
             default: return symbol
             }
         }
@@ -247,7 +247,8 @@ struct SettingsTestFormulaCard: View {
             case let .op(symbol): return word(for: symbol)
             }
         }
-        let relation = result.approximate ? String(localized: "is about") : String(localized: "equals")
+        let relation = result
+            .approximate ? String(localized: "is about", table: "Fork") : String(localized: "equals", table: "Fork")
         return (formula + [relation, spoken(result)]).joined(separator: ", ")
     }
 

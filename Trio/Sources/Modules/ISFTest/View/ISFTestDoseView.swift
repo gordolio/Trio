@@ -29,7 +29,7 @@ extension ISFTest {
                         title: ISFTestEvaluator.levelingTitle(phase: .dosing, tabletsActed: false),
                         status: state.glucoseIsLevel
                             ? nil
-                            : String(localized: "Open Treatments turns on once the arrow is flat.")
+                            : String(localized: "Open Treatments turns on once the arrow is flat.", table: "Fork")
                     )
                     deadlineText
                 } else if let dose = state.docsDose, !state.doseIOBAllows {
@@ -47,14 +47,16 @@ extension ISFTest {
                         SettingsTestCard {
                             SettingsTestDocsQuote(text: Docs.bolusCalculatorFormula)
                             Group {
-                                Text("The test has no carbs and leaves trend out.")
+                                Text("The test has no carbs and leaves trend out.", tableName: "Fork")
                                 if (state.doseIOB ?? 0) < 0 {
                                     Text(
-                                        "The basal Trio held back is added, so the insulin working during the test is still the formula's correction."
+                                        "The basal Trio held back is added, so the insulin working during the test is still the formula's correction.",
+                                        tableName: "Fork"
                                     )
                                 } else {
                                     Text(
-                                        "Your insulin on board is taken off, so the insulin working during the test is still the formula's correction."
+                                        "Your insulin on board is taken off, so the insulin working during the test is still the formula's correction.",
+                                        tableName: "Fork"
                                     )
                                 }
                             }
@@ -83,7 +85,7 @@ extension ISFTest {
                         .buttonStyle(.testPrimary)
                         .disabled(!state.canDose || state.isEnding)
                     if state.canDose, !state.isEnding {
-                        Text("Waiting for your bolus. The test starts when Trio sees it.")
+                        Text("Waiting for your bolus. The test starts when Trio sees it.", tableName: "Fork")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
@@ -95,20 +97,24 @@ extension ISFTest {
                         .buttonStyle(.testPrimary)
                         .disabled(true)
                 } else if state.noDoseReason == .atOrBelowTarget, state.canRaise {
-                    Button("Take Glucose Tablets") { state.raiseFirst() }
+                    Button(String(localized: "Take Glucose Tablets", table: "Fork")) { state.raiseFirst() }
                         .buttonStyle(.testPrimary)
                         .disabled(state.isEnding)
                 }
-                Button("Cancel Test") { showsCancelConfirmation = true }
+                Button(String(localized: "Cancel Test", table: "Fork")) { showsCancelConfirmation = true }
                     .buttonStyle(.testSecondary)
                     // Off while the test ends.
                     .disabled(state.isEnding)
                     // On the button, so where the dialog shows as a popover it points at the button.
-                    .confirmationDialog("Cancel the test?", isPresented: $showsCancelConfirmation, titleVisibility: .visible) {
-                        Button("Cancel Test", role: .destructive) { state.discard() }
-                        Button("Keep Going", role: .cancel) {}
+                    .confirmationDialog(
+                        String(localized: "Cancel the test?", table: "Fork"),
+                        isPresented: $showsCancelConfirmation,
+                        titleVisibility: .visible
+                    ) {
+                        Button(String(localized: "Cancel Test", table: "Fork"), role: .destructive) { state.discard() }
+                        Button(String(localized: "Keep Going", table: "Fork"), role: .cancel) {}
                     } message: {
-                        Text("Your usual dosing mode comes back, and nothing is saved.")
+                        Text("Your usual dosing mode comes back, and nothing is saved.", tableName: "Fork")
                     }
             }
         }
@@ -141,7 +147,7 @@ extension ISFTest {
                 fromSettings: true
             )
             let doseTerm = SettingsTestFormulaTerm(
-                label: String(localized: "Dose"),
+                label: String(localized: "Dose", table: "Fork"),
                 value: state.formatUnits(dose),
                 unit: "U",
                 fromSettings: false,
@@ -152,14 +158,14 @@ extension ISFTest {
             ]
             guard state.dosesCountIOB, let correction = state.docsCorrection, let iob = state.doseIOB else {
                 return SettingsTestFormulaCard(
-                    title: String(localized: "Correction dose"),
+                    title: String(localized: "Correction dose", table: "Fork"),
                     rows: [correctionRow],
                     result: [doseTerm]
                 )
             }
             // "Needed", short, so the label above the result doesn't shrink to fit its column.
             let correctionTerm = SettingsTestFormulaTerm(
-                label: String(localized: "Needed"),
+                label: String(localized: "Needed", table: "Fork"),
                 value: state.formatUnits(correction),
                 unit: "U",
                 fromSettings: false,
@@ -167,13 +173,14 @@ extension ISFTest {
             )
             let shownIOB = rounded(iob, scale: 2, roundingMode: .plain)
             let onBoard = SettingsTestFormulaTerm(
-                label: shownIOB < 0 ? String(localized: "Held back") : String(localized: "On board"),
+                label: shownIOB < 0 ? String(localized: "Held back", table: "Fork") :
+                    String(localized: "On board", table: "Fork"),
                 value: state.formatUnits(abs(shownIOB)),
                 unit: "U",
                 fromSettings: false
             )
             return SettingsTestFormulaCard(
-                title: String(localized: "Correction dose"),
+                title: String(localized: "Correction dose", table: "Fork"),
                 rows: [correctionRow, [.term(correctionTerm), .op(shownIOB < 0 ? "+" : "−"), .term(onBoard)]],
                 result: [correctionTerm, doseTerm]
             )
@@ -195,11 +202,11 @@ extension ISFTest {
         /// Glucose has leveled off, but insulin on board is over the line for this dose: the docs' smallest ISF change of
         /// the dose shown, which can be smaller than the one Begin expected. Open Treatments waits until it is under it.
         private func iobWaitCard(dose _: Decimal) -> some View {
-            SettingsTestCard(title: String(localized: "Waiting for insulin on board")) {
+            SettingsTestCard(title: String(localized: "Waiting for insulin on board", table: "Fork")) {
                 Text(state.iobWaitText ?? "")
                     .font(.subheadline)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("Open Treatments turns on once it's under the line.")
+                Text("Open Treatments turns on once it's under the line.", tableName: "Fork")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -220,7 +227,7 @@ extension ISFTest {
                     noDoseText(.carbsOnBoard)
                     SettingsTestDocsQuote(text: Docs.testISFWhenFasting)
                 case .carbsUnread:
-                    WaitingRow(text: String(localized: "Waiting for Trio to read carbs on board"))
+                    WaitingRow(text: String(localized: "Waiting for Trio to read carbs on board", table: "Fork"))
                 case .noRecentReading:
                     WaitingRow.recentReading
                 case .atOrBelowTarget:
@@ -235,13 +242,13 @@ extension ISFTest {
                 case .iobCoversDose:
                     noDoseText(.iobCoversDose)
                 case .iobUnread:
-                    WaitingRow(text: String(localized: "Waiting for Trio's insulin on board"))
+                    WaitingRow(text: String(localized: "Waiting for Trio's insulin on board", table: "Fork"))
                 case .isfChanges,
                      .isfChangesUntilDeadline:
                     // The Check screen's ISF-change row: its sentence, the hours with their ISFs, and the docs' rule.
                     noDoseText(.isfChanges)
                     if let spans = state.doseISFChangeReading {
-                        Text("These hours cover \(spans)")
+                        Text("These hours cover \(spans)", tableName: "Fork")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -269,7 +276,7 @@ extension ISFTest {
                 let units = state.glucoseUnits.rawValue
                 let now = SettingsTestFormat.keepTogether(state.format(glucose), unit: units)
                 let target = SettingsTestFormat.keepTogether(state.formatTarget(settings.target), unit: units)
-                Text("Now \(now) · Target \(Text(verbatim: target).foregroundStyle(Color.accentColor))")
+                Text("Now \(now) · Target \(Text(verbatim: target).foregroundStyle(Color.accentColor))", tableName: "Fork")
                     .font(.subheadline)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -321,7 +328,7 @@ extension ISFTest {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityHint(Text("Shows more information"))
+            .accessibilityHint(Text("Shows more information", tableName: "Fork"))
             .sheet(isPresented: $isShowingInfo) {
                 SettingsTestInfoSheet(info: info)
             }
@@ -329,7 +336,7 @@ extension ISFTest {
 
         private var info: SettingsTestInfo {
             SettingsTestInfo(
-                title: String(localized: "Trio's suggested bolus"),
+                title: String(localized: "Trio's suggested bolus", table: "Fork"),
                 body: texts.info,
                 links: [Docs.recommendedBolusPercentageLink]
             )

@@ -299,13 +299,13 @@ final class BaseAIAssistantsService: AIAssistantsService {
     private static func message(for error: Error) -> String {
         switch error as? AIAssistantsAPIError {
         case .network?:
-            return String(localized: "Offline")
+            return String(localized: "Offline", table: "Fork")
         case let .http(status, code?)?:
-            return String(localized: "Upload failed (error \(status) \(code))")
+            return String(localized: "Upload failed (error \(status) \(code))", table: "Fork")
         case let .http(status, nil)?:
-            return String(localized: "Upload failed (error \(status))")
+            return String(localized: "Upload failed (error \(status))", table: "Fork")
         default:
-            return String(localized: "Upload failed (\(error.localizedDescription))")
+            return String(localized: "Upload failed (\(error.localizedDescription))", table: "Fork")
         }
     }
 

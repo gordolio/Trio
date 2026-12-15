@@ -18,12 +18,13 @@ extension CarbRatioCalibration {
                             .font(.system(size: 48))
                             .foregroundColor(.orange)
 
-                        Text("Waiting for Conditions")
+                        Text("Waiting for Conditions", tableName: "Fork")
                             .font(.title2)
                             .fontWeight(.semibold)
 
                         Text(
-                            "A calibration override is active. We're monitoring until conditions are stable enough to begin the test."
+                            "A calibration override is active. We're monitoring until conditions are stable enough to begin the test.",
+                            tableName: "Fork"
                         )
                         .font(.subheadline)
                         .foregroundColor(.secondary)
@@ -44,12 +45,15 @@ extension CarbRatioCalibration {
 
                             Spacer()
 
-                            Text("\(state.conditionsPassingCount)/\(state.conditionsTotalCount) conditions met")
-                                .font(.subheadline)
-                                .foregroundColor(
-                                    state.conditionsPassingCount == state
-                                        .conditionsTotalCount ? .green : .secondary
-                                )
+                            Text(
+                                "\(state.conditionsPassingCount)/\(state.conditionsTotalCount) conditions met",
+                                tableName: "Fork"
+                            )
+                            .font(.subheadline)
+                            .foregroundColor(
+                                state.conditionsPassingCount == state
+                                    .conditionsTotalCount ? .green : .secondary
+                            )
                         }
 
                         ProgressView(
@@ -62,7 +66,7 @@ extension CarbRatioCalibration {
 
                     // Conditions checklist
                     VStack(spacing: 16) {
-                        Text("Conditions Required")
+                        Text("Conditions Required", tableName: "Fork")
                             .font(.headline)
                             .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -125,7 +129,7 @@ extension CarbRatioCalibration {
 
                     // Instructions
                     VStack(alignment: .leading, spacing: 12) {
-                        Text("While you wait:")
+                        Text("While you wait:", tableName: "Fork")
                             .font(.headline)
 
                         instructionRow(number: 1, text: "You can close this app")
@@ -142,7 +146,7 @@ extension CarbRatioCalibration {
                     Button(role: .destructive) {
                         showCancelConfirmation = true
                     } label: {
-                        Text("Cancel Test")
+                        Text("Cancel Test", tableName: "Fork")
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.testSecondary)
@@ -150,17 +154,18 @@ extension CarbRatioCalibration {
             }
             .onReceive(timer) { self.now = $0 }
             .confirmationDialog(
-                "Cancel Calibration Test?",
+                String(localized: "Cancel Calibration Test?", table: "Fork"),
                 isPresented: $showCancelConfirmation,
                 titleVisibility: .visible
             ) {
-                Button("Cancel Test", role: .destructive) {
+                Button(String(localized: "Cancel Test", table: "Fork"), role: .destructive) {
                     Task { await state.cancelTest() }
                 }
                 Button("Continue", role: .cancel) {}
             } message: {
                 Text(
-                    "This will cancel the calibration test, deactivate the calibration override, and restore your previous settings. Any progress will be lost."
+                    "This will cancel the calibration test, deactivate the calibration override, and restore your previous settings. Any progress will be lost.",
+                    tableName: "Fork"
                 )
             }
         }

@@ -57,26 +57,32 @@ enum ISFTest {
 
         // Each link is named for its page, so two on one screen can be told apart.
         static var testingMethodLink: SettingsTestDocsLink {
-            SettingsTestDocsLink(title: String(localized: "ISF testing method in Trio docs"), url: testingMethod)
+            SettingsTestDocsLink(title: String(localized: "ISF testing method in Trio docs", table: "Fork"), url: testingMethod)
         }
 
         static var bestPracticesLink: SettingsTestDocsLink {
-            SettingsTestDocsLink(title: String(localized: "ISF best practices in Trio docs"), url: bestPractices)
+            SettingsTestDocsLink(title: String(localized: "ISF best practices in Trio docs", table: "Fork"), url: bestPractices)
         }
 
         static var recommendedBolusPercentageLink: SettingsTestDocsLink {
             SettingsTestDocsLink(
-                title: String(localized: "Recommended Bolus Percentage in Trio docs"),
+                title: String(localized: "Recommended Bolus Percentage in Trio docs", table: "Fork"),
                 url: recommendedBolusPercentage
             )
         }
 
         static var bolusCalculatorLink: SettingsTestDocsLink {
-            SettingsTestDocsLink(title: String(localized: "ISF in the bolus calculator in Trio docs"), url: bolusCalculator)
+            SettingsTestDocsLink(
+                title: String(localized: "ISF in the bolus calculator in Trio docs", table: "Fork"),
+                url: bolusCalculator
+            )
         }
 
         static var whyBasalRatesMatterLink: SettingsTestDocsLink {
-            SettingsTestDocsLink(title: String(localized: "Why basal rates matter in Trio docs"), url: whyBasalRatesMatter)
+            SettingsTestDocsLink(
+                title: String(localized: "Why basal rates matter in Trio docs", table: "Fork"),
+                url: whyBasalRatesMatter
+            )
         }
 
         // Testing method (isf.md)
@@ -121,12 +127,12 @@ enum ISFTest {
 
         var title: String {
             switch self {
-            case .check: return String(localized: "Check")
-            case .settle: return String(localized: "Settle")
-            case .raise: return String(localized: "Raise")
-            case .dose: return String(localized: "Dose")
-            case .wait: return String(localized: "Wait")
-            case .result: return String(localized: "Result")
+            case .check: return String(localized: "Check", table: "Fork")
+            case .settle: return String(localized: "Settle", table: "Fork")
+            case .raise: return String(localized: "Raise", table: "Fork")
+            case .dose: return String(localized: "Dose", table: "Fork")
+            case .wait: return String(localized: "Wait", table: "Fork")
+            case .result: return String(localized: "Result", table: "Fork")
             }
         }
 

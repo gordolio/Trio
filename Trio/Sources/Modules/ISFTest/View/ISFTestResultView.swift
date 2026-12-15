@@ -48,14 +48,16 @@ extension ISFTest {
                         // The hub opens this screen while another test runs; an ISF change now would throw that test off.
                         if let running = state.otherRunningTest {
                             Text(
-                                "Change your ISF once the \(running.title) test ends, so that test checks one setting at a time."
+                                "Change your ISF once the \(running.title) test ends, so that test checks one setting at a time.",
+                                tableName: "Fork"
                             )
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         } else {
-                            Button("Open Insulin Sensitivities") { state.showModal(for: .isfEditor) }
+                            Button(String(localized: "Open Insulin Sensitivities", table: "Fork")) {
+                                state.showModal(for: .isfEditor) }
                                 .buttonStyle(.testSecondary)
                         }
                     case .reevaluateDynamicSettings:
@@ -86,15 +88,15 @@ extension ISFTest {
 
         private func title(for outcome: ISFTestOutcome, noVerdict: ISFTestNoVerdict?) -> String {
             switch outcome {
-            case .accurate: return String(localized: "ISF looks accurate")
-            case .tooHigh: return String(localized: "ISF looks too high")
-            case .tooLow: return String(localized: "ISF looks too low")
+            case .accurate: return String(localized: "ISF looks accurate", table: "Fork")
+            case .tooHigh: return String(localized: "ISF looks too high", table: "Fork")
+            case .tooLow: return String(localized: "ISF looks too low", table: "Fork")
             case .inconclusive:
                 // A test that ran its 4 hours but couldn't be checked, or had nothing to compare, wasn't too short.
                 return noVerdict == .tooSoon
-                    ? String(localized: "Too soon to tell")
-                    : String(localized: "Can't tell from this test")
-            case .invalid: return String(localized: "Test was interrupted")
+                    ? String(localized: "Too soon to tell", table: "Fork")
+                    : String(localized: "Can't tell from this test", table: "Fork")
+            case .invalid: return String(localized: "Test was interrupted", table: "Fork")
             }
         }
 
@@ -108,13 +110,13 @@ extension ISFTest {
             guard outcome.isConclusive, let start = test.startGlucose, let end = test.endGlucose,
                   let given = ISFTestEvaluator.unitsText(of: test, format: state.formatUnits)
             else {
-                return String(localized: "Ended after \(ISFTestEvaluator.elapsedText(for: test))")
+                return String(localized: "Ended after \(ISFTestEvaluator.elapsedText(for: test))", table: "Fork")
             }
             let drop = start - end
             let amount = state.formatWithUnits(abs(drop))
-            if drop > 0 { return String(localized: "Glucose dropped \(amount) on \(given)") }
-            if drop < 0 { return String(localized: "Glucose rose \(amount) on \(given)") }
-            return String(localized: "Glucose didn't move on \(given)")
+            if drop > 0 { return String(localized: "Glucose dropped \(amount) on \(given)", table: "Fork") }
+            if drop < 0 { return String(localized: "Glucose rose \(amount) on \(given)", table: "Fork") }
+            return String(localized: "Glucose didn't move on \(given)", table: "Fork")
         }
 
         private func icon(for outcome: ISFTestOutcome) -> String {
@@ -150,7 +152,7 @@ extension ISFTest {
                 // The docs' line speaks of 4 hours, and Trio's suspend for a low ended the test before them. The suspend can
                 // come from Trio's forecast, so it isn't worded as glucose going low.
                 if outcome == .tooLow, test.endReason == .low {
-                    Text("Trio suspended insulin for a low before the 4 hours were up.")
+                    Text("Trio suspended insulin for a low before the 4 hours were up.", tableName: "Fork")
                         .font(.subheadline)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -179,7 +181,8 @@ extension ISFTest {
             let end = SettingsTestFormat.keepTogether(state.formatTarget(expected), unit: state.glucoseUnits.rawValue)
             let units = SettingsTestFormat.keepTogether(state.formatUnits(judged), unit: "U")
             return String(
-                localized: "With \(units) acting in the 4 hours, glucose would end near \(end) if your ISF were right, so the test compares the drop per unit with your ISF, not where glucose ended."
+                localized: "With \(units) acting in the 4 hours, glucose would end near \(end) if your ISF were right, so the test compares the drop per unit with your ISF, not where glucose ended.",
+                table: "Fork"
             )
         }
 
@@ -197,17 +200,24 @@ extension ISFTest {
         /// The docs speak of ending at target; the test judges each unit given, so a dose smaller or larger than the
         /// docs' still tests the ISF. A result with no verdict says why.
         private func paragraph(for outcome: ISFTestOutcome, test: ISFTestState, noVerdict: ISFTestNoVerdict?) -> String {
-            let higherISF = String(localized: "A higher ISF number gives less insulin for each correction.")
+            let higherISF = String(localized: "A higher ISF number gives less insulin for each correction.", table: "Fork")
             switch outcome {
             case .accurate:
-                return String(localized: "For each unit that acted in the 4 hours, glucose fell by about your ISF.")
+                return String(
+                    localized: "For each unit that acted in the 4 hours, glucose fell by about your ISF.",
+                    table: "Fork"
+                )
             case .tooHigh:
                 return String(
-                    localized: "For each unit that acted in the 4 hours, glucose didn't fall as much as your ISF. A lower ISF number gives more insulin for each correction."
+                    localized: "For each unit that acted in the 4 hours, glucose didn't fall as much as your ISF. A lower ISF number gives more insulin for each correction.",
+                    table: "Fork"
                 )
             case .tooLow:
                 if test.endReason == .low { return higherISF }
-                return String(localized: "For each unit that acted in the 4 hours, glucose fell more than your ISF.") + " " +
+                return String(
+                    localized: "For each unit that acted in the 4 hours, glucose fell more than your ISF.",
+                    table: "Fork"
+                ) + " " +
                     higherISF
             case .inconclusive,
                  .invalid:
@@ -224,7 +234,7 @@ extension ISFTest {
             return SettingsTestCard {
                 // With nothing to draw, a line says so: an empty chart with a band would explain a band over no data.
                 if test.readings.isEmpty {
-                    Text("No CGM readings to chart.")
+                    Text("No CGM readings to chart.", tableName: "Fork")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 } else {
@@ -243,10 +253,13 @@ extension ISFTest {
                     .foregroundStyle(.secondary)
 
                 if band != nil, !test.readings.isEmpty {
-                    Text("The band is where glucose would end if your ISF were \(state.stepPercent)% either way.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                    Text(
+                        "The band is where glucose would end if your ISF were \(state.stepPercent)% either way.",
+                        tableName: "Fork"
+                    )
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
@@ -263,7 +276,7 @@ extension ISFTest {
         private var basalTestingCard: some View {
             SettingsTestCard {
                 Label {
-                    Text("Basal Testing is still on. Switch back to your usual dosing mode in Settings.")
+                    Text("Basal Testing is still on. Switch back to your usual dosing mode in Settings.", tableName: "Fork")
                         .font(.subheadline.weight(.semibold))
                         .fixedSize(horizontal: false, vertical: true)
                 } icon: {
@@ -278,7 +291,7 @@ extension ISFTest {
         private var lowCard: some View {
             SettingsTestCard {
                 Label {
-                    Text("Treat the low as usual.")
+                    Text("Treat the low as usual.", tableName: "Fork")
                         .font(.subheadline.weight(.semibold))
                         .fixedSize(horizontal: false, vertical: true)
                 } icon: {
@@ -361,7 +374,7 @@ extension ISFTest {
             // Each amount is shown to 2 decimals, so the units follow "≈" when any of them had more.
             let amounts = [working.bolus, working.left, working.units] + (working.onBoard.map { [$0] } ?? [])
             let given = SettingsTestFormulaTerm(
-                label: String(localized: "Units"),
+                label: String(localized: "Units", table: "Fork"),
                 value: state.formatUnits(working.units),
                 unit: "U",
                 fromSettings: false,
@@ -378,7 +391,8 @@ extension ISFTest {
             var unitsRow: [SettingsTestFormulaPart] = [.term(bolus)]
             if let onBoard = working.onBoard {
                 let board = SettingsTestFormulaTerm(
-                    label: onBoard < 0 ? String(localized: "Held back") : String(localized: "On board"),
+                    label: onBoard < 0 ? String(localized: "Held back", table: "Fork") :
+                        String(localized: "On board", table: "Fork"),
                     value: state.formatUnits(abs(onBoard)),
                     unit: "U",
                     fromSettings: false
@@ -387,7 +401,7 @@ extension ISFTest {
             }
             // "Left", short, so the row fits a small phone: on board at the end of the 4 hours.
             let left = SettingsTestFormulaTerm(
-                label: String(localized: "Left"),
+                label: String(localized: "Left", table: "Fork"),
                 value: state.formatUnits(abs(working.left)),
                 unit: "U",
                 fromSettings: false
@@ -399,7 +413,7 @@ extension ISFTest {
             // has reached it), so each follows "≈": worked out from the shown numbers they can be a percent apart. The
             // verdict uses the exact share.
             let perUnit = SettingsTestFormulaTerm(
-                label: String(localized: "Per unit"),
+                label: String(localized: "Per unit", table: "Fork"),
                 value: state.formatPerUnit(working.dropPerUnit),
                 unit: "\(units)/U",
                 fromSettings: false,
@@ -413,9 +427,9 @@ extension ISFTest {
             )
             // Short, so the label above the result doesn't shrink to fit its column.
             let difference = SettingsTestFormulaTerm(
-                label: String(localized: "Off by"),
+                label: String(localized: "Off by", table: "Fork"),
                 value: state.formatPercent(working.share),
-                unit: String(localized: "of ISF"),
+                unit: String(localized: "of ISF", table: "Fork"),
                 fromSettings: false,
                 approximate: true
             )
@@ -425,10 +439,10 @@ extension ISFTest {
             rows.append([.op("("), .term(perUnit), .op("−"), .term(isf), .op(")"), .op("÷"), .term(isf)])
             results.append(difference)
             return SettingsTestFormulaCard(
-                title: String(localized: "How Trio worked this out"),
+                title: String(localized: "How Trio worked this out", table: "Fork"),
                 rows: rows,
                 result: results,
-                conclusion: Text("The smallest change in Trio docs is \(state.stepPercent)%.")
+                conclusion: Text("The smallest change in Trio docs is \(state.stepPercent)%.", tableName: "Fork")
             )
         }
 
@@ -439,9 +453,9 @@ extension ISFTest {
             let grams = state.formatGrams(tablets.grams)
             let text: String
             switch tablets.count {
-            case 1: text = String(localized: "1 tablet (\(grams) g) before the dose")
-            case let .some(count): text = String(localized: "\(count) tablets (\(grams) g) before the dose")
-            case nil: text = String(localized: "\(grams) g of glucose tablets before the dose")
+            case 1: text = String(localized: "1 tablet (\(grams) g) before the dose", table: "Fork")
+            case let .some(count): text = String(localized: "\(count) tablets (\(grams) g) before the dose", table: "Fork")
+            case nil: text = String(localized: "\(grams) g of glucose tablets before the dose", table: "Fork")
             }
             return SettingsTestCard {
                 Text(text)
@@ -460,7 +474,7 @@ extension ISFTest {
                      .tooLow:
                     SettingsTestDocsQuote(text: "\(Docs.smallChanges)\n\(Docs.waitBetweenChanges)")
                     if let spans = coveredSpans(for: test) {
-                        Text("This test covered \(spans).")
+                        Text("This test covered \(spans).", tableName: "Fork")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)

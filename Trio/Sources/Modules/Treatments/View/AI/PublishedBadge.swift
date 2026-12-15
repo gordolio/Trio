@@ -59,7 +59,7 @@ struct PublishedBadge: View {
         return HStack(spacing: 2) {
             Image(systemName: "checkmark.seal.fill")
                 .font(.system(size: 8))
-            Text("Published", comment: "Badge indicating nutrition data comes from official published source")
+            Text("Published", tableName: "Fork", comment: "Badge indicating nutrition data comes from official published source")
                 .font(.system(size: 9, weight: .medium))
             if hasURL {
                 Image(systemName: "chevron.right")
@@ -81,7 +81,7 @@ struct PublishedBadge: View {
             Image(systemName: "checkmark.seal.fill")
                 .font(.system(size: 12))
                 .foregroundColor(Color.darkGreen)
-            Text("Published", comment: "Label for published nutrition data")
+            Text("Published", tableName: "Fork", comment: "Label for published nutrition data")
                 .font(.caption.bold())
                 .foregroundColor(Color.darkGreen)
             if !verifiableItems.isEmpty {

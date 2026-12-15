@@ -239,13 +239,14 @@ extension BasalTest {
         private var devicesCheck: Check {
             Check(
                 id: "devices",
-                title: String(localized: "CGM and pump connected"),
-                detail: hasDevices ? nil : String(localized: "Connect a CGM and a pump first"),
+                title: String(localized: "CGM and pump connected", table: "Fork"),
+                detail: hasDevices ? nil : String(localized: "Connect a CGM and a pump first", table: "Fork"),
                 state: hasDevices ? .passed : .failed,
                 info: SettingsTestInfo(
-                    title: String(localized: "CGM and pump connected"),
+                    title: String(localized: "CGM and pump connected", table: "Fork"),
                     body: String(
-                        localized: "Trio needs your CGM to watch glucose and your pump to deliver your basal while the test runs."
+                        localized: "Trio needs your CGM to watch glucose and your pump to deliver your basal while the test runs.",
+                        table: "Fork"
                     )
                 )
             )
@@ -258,20 +259,21 @@ extension BasalTest {
                 // When it will clear, so the user doesn't have to work it out.
                 let ready = lastCarb.addingTimeInterval(Config.fastBeforeStart).formatted(date: .omitted, time: .shortened)
                 detail = fastedLongEnough
-                    ? String(localized: "Last carbs \(SettingsTestFormat.duration(ago)) ago")
-                    : String(localized: "Ready at \(ready) (2 h after your last carbs)")
+                    ? String(localized: "Last carbs \(SettingsTestFormat.duration(ago)) ago", table: "Fork")
+                    : String(localized: "Ready at \(ready) (2 h after your last carbs)", table: "Fork")
             } else {
-                detail = String(localized: "No carbs logged in the last 6 hours")
+                detail = String(localized: "No carbs logged in the last 6 hours", table: "Fork")
             }
             return Check(
                 id: "fast",
-                title: String(localized: "No food for 2 hours"),
+                title: String(localized: "No food for 2 hours", table: "Fork"),
                 detail: detail,
                 state: fastedLongEnough ? .passed : .failed,
                 info: SettingsTestInfo(
-                    title: String(localized: "No food for 2 hours"),
+                    title: String(localized: "No food for 2 hours", table: "Fork"),
                     body: String(
-                        localized: "The docs start a fast at least 2 hours after you last ate, so earlier food isn't still acting. Trio looks at the carbs you logged in the last 6 hours."
+                        localized: "The docs start a fast at least 2 hours after you last ate, so earlier food isn't still acting. Trio looks at the carbs you logged in the last 6 hours.",
+                        table: "Fork"
                     ),
                     quote: Docs.fastingRule,
                     links: [Docs.fastingTestsLink]
@@ -282,13 +284,14 @@ extension BasalTest {
         private var pumpTempBasalCheck: Check {
             Check(
                 id: "pumpTempBasal",
-                title: String(localized: "No temp basal set on the pump"),
-                detail: hasPumpSetTempBasal ? String(localized: "Cancel it on the pump first") : nil,
+                title: String(localized: "No temp basal set on the pump", table: "Fork"),
+                detail: hasPumpSetTempBasal ? String(localized: "Cancel it on the pump first", table: "Fork") : nil,
                 state: hasPumpSetTempBasal ? .failed : .passed,
                 info: SettingsTestInfo(
-                    title: String(localized: "No temp basal set on the pump"),
+                    title: String(localized: "No temp basal set on the pump", table: "Fork"),
                     body: String(
-                        localized: "Basal Testing cancels a temp basal Trio set, but not one set on the pump itself. That one would keep running, so the fast wouldn't show what your basal rates do."
+                        localized: "Basal Testing cancels a temp basal Trio set, but not one set on the pump itself. That one would keep running, so the fast wouldn't show what your basal rates do.",
+                        table: "Fork"
                     )
                 )
             )
@@ -297,15 +300,16 @@ extension BasalTest {
         private var adjustmentsCheck: Check {
             Check(
                 id: "adjustments",
-                title: String(localized: "No override or temp target"),
+                title: String(localized: "No override or temp target", table: "Fork"),
                 detail: hasActiveAdjustment
-                    ? String(localized: "End it first. Both change your basal and sensitivity")
+                    ? String(localized: "End it first. Both change your basal and sensitivity", table: "Fork")
                     : nil,
                 state: hasActiveAdjustment ? .failed : .passed,
                 info: SettingsTestInfo(
-                    title: String(localized: "No override or temp target"),
+                    title: String(localized: "No override or temp target", table: "Fork"),
                     body: String(
-                        localized: "An override or a temp target changes how much insulin Trio gives, so the fast wouldn't show what your basal rates do on their own."
+                        localized: "An override or a temp target changes how much insulin Trio gives, so the fast wouldn't show what your basal rates do on their own.",
+                        table: "Fork"
                     ),
                     quote: "\(Docs.overridesChangeSettings)\n\(Docs.tempTargetsChangeInsulin)",
                     links: [Docs.overridesLink, Docs.tempTargetsLink]
@@ -316,13 +320,14 @@ extension BasalTest {
         private var modeCheck: Check {
             Check(
                 id: "mode",
-                title: String(localized: "Starting from your usual mode"),
+                title: String(localized: "Starting from your usual mode", table: "Fork"),
                 detail: modeDetail,
                 state: modeAvailable ? .passed : .failed,
                 info: SettingsTestInfo(
-                    title: String(localized: "Starting from your usual mode"),
+                    title: String(localized: "Starting from your usual mode", table: "Fork"),
                     body: String(
-                        localized: "Trio switches itself to Basal Testing for the fast and puts your usual dosing mode back afterwards, so it has to start from another mode."
+                        localized: "Trio switches itself to Basal Testing for the fast and puts your usual dosing mode back afterwards, so it has to start from another mode.",
+                        table: "Fork"
                     )
                 )
             )
@@ -331,11 +336,15 @@ extension BasalTest {
         /// Under the mode check. While another test runs, Basal Testing is that test's, so the line names it and says nothing
         /// about switching modes: a switch would end it.
         private var modeDetail: String {
-            if modeAvailable { return String(localized: "\(currentMode.displayName) now. Trio returns to it after.") }
+            if modeAvailable {
+                return String(localized: "\(currentMode.displayName) now. Trio returns to it after.", table: "Fork") }
             if let running = otherRunningTest {
-                return String(localized: "The \(running.title) test has Basal Testing on. It goes off when that test ends.")
+                return String(
+                    localized: "The \(running.title) test has Basal Testing on. It goes off when that test ends.",
+                    table: "Fork"
+                )
             }
-            return String(localized: "Switch to your usual dosing mode first, so Trio can return you to it")
+            return String(localized: "Switch to your usual dosing mode first, so Trio can return you to it", table: "Fork")
         }
 
         /// The other settings test running now, or nil. The hub opens this screen while one does, so its steps can be read.
@@ -350,14 +359,16 @@ extension BasalTest {
         private var otherTestCheck: Check {
             Check(
                 id: "otherTest",
-                title: String(localized: "No other test running"),
+                title: String(localized: "No other test running", table: "Fork"),
                 // Not this test's own session: one open with no test of its own leaves the mode check to say the way out.
-                detail: otherRunningTest.map { String(localized: "The \($0.title) test is still running. Finish it first.") },
+                detail: otherRunningTest
+                    .map { String(localized: "The \($0.title) test is still running. Finish it first.", table: "Fork") },
                 state: otherRunningTest == nil ? .passed : .failed,
                 info: SettingsTestInfo(
-                    title: String(localized: "No other test running"),
+                    title: String(localized: "No other test running", table: "Fork"),
                     body: String(
-                        localized: "Only one settings test can run at a time, because each one puts your settings back when it ends."
+                        localized: "Only one settings test can run at a time, because each one puts your settings back when it ends.",
+                        table: "Fork"
                     )
                 )
             )
@@ -375,20 +386,22 @@ extension BasalTest {
                 value = formatWithUnits(mean)
             } else if let glucose = currentGlucose, let latest = recentReadings.first?.date {
                 value = String(
-                    localized: "\(formatWithUnits(glucose)), \(SettingsTestFormat.duration(Date().timeIntervalSince(latest))) ago"
+                    localized: "\(formatWithUnits(glucose)), \(SettingsTestFormat.duration(Date().timeIntervalSince(latest))) ago",
+                    table: "Fork"
                 )
             } else {
-                value = String(localized: "Waiting")
+                value = String(localized: "Waiting", table: "Fork")
             }
             return Check(
                 id: "glucose",
-                title: String(localized: "Glucose now"),
+                title: String(localized: "Glucose now", table: "Fork"),
                 value: value,
                 state: .info,
                 info: SettingsTestInfo(
-                    title: String(localized: "Glucose now"),
+                    title: String(localized: "Glucose now", table: "Fork"),
                     body: String(
-                        localized: "The average of your last 3 CGM readings, where the fast starts from. Without a recent reading, this shows your newest one and how old it is. It's here for you to judge and doesn't hold up the start."
+                        localized: "The average of your last 3 CGM readings, where the fast starts from. Without a recent reading, this shows your newest one and how old it is. It's here for you to judge and doesn't hold up the start.",
+                        table: "Fork"
                     )
                 )
             )
@@ -400,17 +413,17 @@ extension BasalTest {
             let reading: String
             switch (trendArrow, change) {
             case let (arrow?, change?):
-                value = String(localized: "\(arrow) \(change) in 30 min")
-                reading = String(localized: "\(arrow) \(change) over the last 30 minutes")
+                value = String(localized: "\(arrow) \(change) in 30 min", table: "Fork")
+                reading = String(localized: "\(arrow) \(change) over the last 30 minutes", table: "Fork")
             case let (arrow?, nil):
                 value = arrow
-                reading = String(localized: "\(arrow) Not enough readings yet for the last 30 minutes")
+                reading = String(localized: "\(arrow) Not enough readings yet for the last 30 minutes", table: "Fork")
             case let (nil, change?):
-                value = String(localized: "\(change) in 30 min")
-                reading = String(localized: "\(change) over the last 30 minutes. Your CGM gave no arrow")
+                value = String(localized: "\(change) in 30 min", table: "Fork")
+                reading = String(localized: "\(change) over the last 30 minutes. Your CGM gave no arrow", table: "Fork")
             case (nil, nil):
-                value = String(localized: "Waiting")
-                reading = String(localized: "Waiting for readings")
+                value = String(localized: "Waiting", table: "Fork")
+                reading = String(localized: "Waiting for readings", table: "Fork")
             }
             return Check(
                 id: "trend",
@@ -420,7 +433,8 @@ extension BasalTest {
                 info: SettingsTestInfo(
                     title: String(localized: "Trend"),
                     body: String(
-                        localized: "The arrow is your CGM's own and the change is over the last 30 minutes; they're here for you to judge and don't hold up the start."
+                        localized: "The arrow is your CGM's own and the change is over the last 30 minutes; they're here for you to judge and don't hold up the start.",
+                        table: "Fork"
                     ),
                     reading: reading
                 )
@@ -428,12 +442,18 @@ extension BasalTest {
         }
 
         private var iobCheck: Check {
-            let units = String(localized: "\(currentIOB.formatted(.number.precision(.fractionLength(2)))) U")
-            let amount = String(localized: "\(currentIOB.formatted(.number.precision(.fractionLength(2)))) U on board")
+            let units = String(localized: "\(currentIOB.formatted(.number.precision(.fractionLength(2)))) U", table: "Fork")
+            let amount = String(
+                localized: "\(currentIOB.formatted(.number.precision(.fractionLength(2)))) U on board",
+                table: "Fork"
+            )
             let reading: String?
             switch BasalTestIOB(currentIOB) {
-            case .positive: reading = String(localized: "\(amount): an earlier dose or SMB is still working")
-            case .negative: reading = String(localized: "\(amount): Trio gave less than your scheduled basal lately")
+            case .positive: reading = String(localized: "\(amount): an earlier dose or SMB is still working", table: "Fork")
+            case .negative: reading = String(
+                    localized: "\(amount): Trio gave less than your scheduled basal lately",
+                    table: "Fork"
+                )
             case .none: reading = nil
             }
             return Check(
@@ -444,7 +464,8 @@ extension BasalTest {
                 info: SettingsTestInfo(
                     title: String(localized: "Insulin on board"),
                     body: String(
-                        localized: "Your scheduled basal is the zero point for insulin on board. Above zero, a dose or SMB is still working. Below zero, Trio gave less than your scheduled basal. It's here for you to judge and doesn't hold up the start."
+                        localized: "Your scheduled basal is the zero point for insulin on board. Above zero, a dose or SMB is still working. Below zero, Trio gave less than your scheduled basal. It's here for you to judge and doesn't hold up the start.",
+                        table: "Fork"
                     ),
                     reading: reading,
                     quote: Docs.iobAroundZero,
@@ -457,12 +478,13 @@ extension BasalTest {
             Check(
                 id: "cob",
                 title: String(localized: "Carbs on board"),
-                value: String(localized: "\(currentCOB.formatted(.number.precision(.fractionLength(0)))) g"),
+                value: String(localized: "\(currentCOB.formatted(.number.precision(.fractionLength(0)))) g", table: "Fork"),
                 state: .info,
                 info: SettingsTestInfo(
                     title: String(localized: "Carbs on board"),
                     body: String(
-                        localized: "The carbs Trio still counts as absorbing. The docs read insulin on board when you aren't eating and have no carbs on board, so more than zero here is worth a look. It doesn't hold up the start."
+                        localized: "The carbs Trio still counts as absorbing. The docs read insulin on board when you aren't eating and have no carbs on board, so more than zero here is worth a look. It doesn't hold up the start.",
+                        table: "Fork"
                     ),
                     quote: Docs.iobNotEating,
                     links: [Docs.iobPatternsLink]
@@ -480,32 +502,38 @@ extension BasalTest {
             let reading: String?
             // Taken apart, because swiftformat turns `found.count > 0` on a tuple into `.isEmpty`.
             if let (smbCount, smbUnits) = found, smbCount > 0 {
-                let count = smbCount == 1 ? String(localized: "1 SMB") : String(localized: "\(smbCount) SMBs")
+                let count = smbCount == 1 ? String(localized: "1 SMB", table: "Fork") :
+                    String(localized: "\(smbCount) SMBs", table: "Fork")
                 let units = smbUnits.formatted(.number.precision(.fractionLength(2)))
-                value = String(localized: "\(count), \(units) U")
+                value = String(localized: "\(count), \(units) U", table: "Fork")
                 reading = test == nil
-                    ? String(localized: "\(count), \(units) U with no carbs on board, in these hours over the past week")
+                    ? String(
+                        localized: "\(count), \(units) U with no carbs on board, in these hours over the past week",
+                        table: "Fork"
+                    )
                     : String(
-                        localized: "\(count), \(units) U with no carbs on board, in these hours over the week before the test"
+                        localized: "\(count), \(units) U with no carbs on board, in these hours over the week before the test",
+                        table: "Fork"
                     )
             } else if found != nil {
                 value = String(localized: "None")
                 reading = test == nil
-                    ? String(localized: "None in these hours over the past week")
-                    : String(localized: "None in these hours over the week before the test")
+                    ? String(localized: "None in these hours over the past week", table: "Fork")
+                    : String(localized: "None in these hours over the week before the test", table: "Fork")
             } else {
-                value = String(localized: "Reading…")
+                value = String(localized: "Reading…", table: "Fork")
                 reading = nil
             }
             return Check(
                 id: "smbs",
-                title: String(localized: "SMBs while not eating"),
+                title: String(localized: "SMBs while not eating", table: "Fork"),
                 value: value,
                 state: .info,
                 info: SettingsTestInfo(
-                    title: String(localized: "SMBs while not eating"),
+                    title: String(localized: "SMBs while not eating", table: "Fork"),
                     body: String(
-                        localized: "SMBs are small boluses Trio gives on its own, and each one adds insulin on board. The docs read consistently positive IOB when you aren't eating as basal that may be too low for those hours. This only informs and doesn't change the result."
+                        localized: "SMBs are small boluses Trio gives on its own, and each one adds insulin on board. The docs read consistently positive IOB when you aren't eating as basal that may be too low for those hours. This only informs and doesn't change the result.",
+                        table: "Fork"
                     ),
                     reading: reading,
                     quote: Docs.iobPositive,
@@ -774,7 +802,10 @@ extension BasalTest {
 
         /// What Start says without a recent glucose to start from: the ISF test's words for the same thing.
         private var noRecentGlucoseMessage: String {
-            String(localized: "Trio has no recent glucose reading. Wait for your CGM's next reading, then try again.")
+            String(
+                localized: "Trio has no recent glucose reading. Wait for your CGM's next reading, then try again.",
+                table: "Fork"
+            )
         }
 
         func requestStart() {

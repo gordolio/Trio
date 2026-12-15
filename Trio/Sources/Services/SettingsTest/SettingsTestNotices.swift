@@ -27,7 +27,7 @@ struct SettingsTestNotice: Equatable {
     /// The userInfo key holding the `SettingsTestKind` a tap opens.
     static let kindKey = "settingsTestKind"
     /// Said once a test that ended with no verdict has put the usual mode back.
-    static let modeBackSentence = String(localized: "Your usual dosing mode is back.")
+    static let modeBackSentence = String(localized: "Your usual dosing mode is back.", table: "Fork")
 
     /// The test has a result with a verdict.
     static func finished(_ kind: SettingsTestKind) -> SettingsTestNotice {
@@ -36,22 +36,22 @@ struct SettingsTestNotice: Equatable {
             return SettingsTestNotice(
                 kind: kind,
                 slot: .ended,
-                title: String(localized: "ISF Test Finished"),
-                body: String(localized: "Your result is ready. Tap to see what your ISF did.")
+                title: String(localized: "ISF Test Finished", table: "Fork"),
+                body: String(localized: "Your result is ready. Tap to see what your ISF did.", table: "Fork")
             )
         case .basal:
             return SettingsTestNotice(
                 kind: kind,
                 slot: .ended,
-                title: String(localized: "Basal Test Finished"),
-                body: String(localized: "Your result is ready. Tap to see how your basal held up.")
+                title: String(localized: "Basal Test Finished", table: "Fork"),
+                body: String(localized: "Your result is ready. Tap to see how your basal held up.", table: "Fork")
             )
         case .carbRatio:
             return SettingsTestNotice(
                 kind: kind,
                 slot: .ended,
-                title: String(localized: "Carb Ratio Test Finished"),
-                body: String(localized: "Your result is ready. Tap to see what your carb ratio did.")
+                title: String(localized: "Carb Ratio Test Finished", table: "Fork"),
+                body: String(localized: "Your result is ready. Tap to see what your carb ratio did.", table: "Fork")
             )
         }
     }
@@ -61,9 +61,9 @@ struct SettingsTestNotice: Equatable {
     static func ended(_ kind: SettingsTestKind, sentence: String, modeBack: Bool) -> SettingsTestNotice {
         let title: String
         switch kind {
-        case .isf: title = String(localized: "ISF Test Ended")
-        case .basal: title = String(localized: "Basal Test Ended")
-        case .carbRatio: title = String(localized: "Carb Ratio Test Ended")
+        case .isf: title = String(localized: "ISF Test Ended", table: "Fork")
+        case .basal: title = String(localized: "Basal Test Ended", table: "Fork")
+        case .carbRatio: title = String(localized: "Carb Ratio Test Ended", table: "Fork")
         }
         let body = modeBack && !sentence.contains(modeBackSentence) ? sentence + " " + modeBackSentence : sentence
         return SettingsTestNotice(kind: kind, slot: .ended, title: title, body: body)
@@ -76,30 +76,34 @@ struct SettingsTestNotice: Equatable {
             return SettingsTestNotice(
                 kind: .isf,
                 slot: .step,
-                title: String(localized: "ISF Dose Ready"),
-                body: String(localized: "Settling is done. Tap to see your dose.")
+                title: String(localized: "ISF Dose Ready", table: "Fork"),
+                body: String(localized: "Settling is done. Tap to see your dose.", table: "Fork")
             )
         case .settledToRaise:
             return SettingsTestNotice(
                 kind: .isf,
                 slot: .step,
-                title: String(localized: "ISF Test Settled"),
-                body: String(localized: "Settling is done. Tap to see how many tablets to take.")
+                title: String(localized: "ISF Test Settled", table: "Fork"),
+                body: String(localized: "Settling is done. Tap to see how many tablets to take.", table: "Fork")
             )
         case .tabletsActed:
             return SettingsTestNotice(
                 kind: .isf,
                 slot: .step,
-                title: String(localized: "ISF Dose Ready"),
-                body: String(localized: "Your glucose rose from the tablets and leveled off. Tap to see your dose.")
+                title: String(localized: "ISF Dose Ready", table: "Fork"),
+                body: String(
+                    localized: "Your glucose rose from the tablets and leveled off. Tap to see your dose.",
+                    table: "Fork"
+                )
             )
         case .timeUp:
             return SettingsTestNotice(
                 kind: .isf,
                 slot: .step,
-                title: String(localized: "ISF Test Waiting"),
+                title: String(localized: "ISF Test Waiting", table: "Fork"),
                 body: String(
-                    localized: "Insulin on board is still over the line after an hour. Tap to count it and go on, or cancel."
+                    localized: "Insulin on board is still over the line after an hour. Tap to count it and go on, or cancel.",
+                    table: "Fork"
                 )
             )
         }

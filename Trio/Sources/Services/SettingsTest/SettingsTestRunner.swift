@@ -197,12 +197,12 @@ enum SettingsTestBeginError: Error, Equatable {
     var message: String {
         switch self {
         case .otherTestRunning:
-            return String(localized: "Another settings test is running. Finish it first.")
+            return String(localized: "Another settings test is running. Finish it first.", table: "Fork")
         case .basalTestingOn:
             // The Check screen's mode check says the same.
-            return String(localized: "Switch to your usual dosing mode first, so Trio can return you to it")
+            return String(localized: "Switch to your usual dosing mode first, so Trio can return you to it", table: "Fork")
         case .settingsUnreadable:
-            return String(localized: "Trio couldn't read your ISF and glucose target. Check them, then try again.")
+            return String(localized: "Trio couldn't read your ISF and glucose target. Check them, then try again.", table: "Fork")
         case let .dataUnreadable(description):
             // What the test screens say when their own reads fail.
             return "Couldn't read your data: \(description)"
@@ -212,12 +212,12 @@ enum SettingsTestBeginError: Error, Equatable {
         case let .recentCarbs(readyAt):
             // The Check screen's food row says the same.
             let ready = readyAt.formatted(date: .omitted, time: .shortened)
-            return String(localized: "Ready at \(ready) (2 h after your last carbs)")
+            return String(localized: "Ready at \(ready) (2 h after your last carbs)", table: "Fork")
         case .carbRatioUnreadable:
             // The Raise step's words for it.
-            return String(localized: "Trio couldn't read your carb ratio, so it can't count the tablets.")
+            return String(localized: "Trio couldn't read your carb ratio, so it can't count the tablets.", table: "Fork")
         case .adjustmentActive:
-            return String(localized: "An override or temp target is running. End it first, then try again.")
+            return String(localized: "An override or temp target is running. End it first, then try again.", table: "Fork")
         }
     }
 }

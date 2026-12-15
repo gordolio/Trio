@@ -6,7 +6,7 @@ extension AIAssistantsConfig {
         @ObservedObject var state: StateModel
 
         var body: some View {
-            Section(header: Text("Connect an assistant")) {
+            Section(header: Text("Connect an assistant", tableName: "Fork")) {
                 ForEach(Assistant.allCases) { assistant in
                     NavigationLink {
                         AssistantSetupView(assistant: assistant, state: state)
@@ -24,7 +24,7 @@ extension AIAssistantsConfig {
                         HStack(spacing: 12) {
                             VStack(alignment: .leading, spacing: 2) {
                                 // Colors, not hierarchical styles: those take the button's tint.
-                                Text("Connector URL")
+                                Text("Connector URL", tableName: "Fork")
                                     .font(.footnote)
                                     .foregroundStyle(Color.secondary)
                                 Text(connectorText)
@@ -35,9 +35,9 @@ extension AIAssistantsConfig {
                             Image(systemName: "doc.on.doc")
                         }
                     }
-                    .accessibilityLabel(Text("Connector URL"))
+                    .accessibilityLabel(Text("Connector URL", tableName: "Fork"))
                     .accessibilityValue(Text(connectorText))
-                    .accessibilityHint(Text("Copies the address"))
+                    .accessibilityHint(Text("Copies the address", tableName: "Fork"))
                 }
             }
             .listRowBackground(Color.chart)

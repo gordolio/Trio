@@ -36,7 +36,7 @@ struct AIChatView: View {
                 // Input area
                 chatInputArea
             }
-            .navigationTitle(Text("Refine Food Analysis", comment: "Title for AI chat view"))
+            .navigationTitle(Text("Refine Food Analysis", tableName: "Fork", comment: "Title for AI chat view"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
@@ -98,7 +98,7 @@ struct AIChatView: View {
         HStack(alignment: .bottom, spacing: 12) {
             // Text input - auto-growing TextField like iMessage
             TextField(
-                String(localized: "Type a message...", comment: "Placeholder for chat input"),
+                String(localized: "Type a message...", table: "Fork", comment: "Placeholder for chat input"),
                 text: $inputText,
                 axis: .vertical
             )

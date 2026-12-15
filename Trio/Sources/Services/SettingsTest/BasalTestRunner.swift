@@ -490,7 +490,10 @@ final class BasalTestRunner: SettingsTestRunner, BasalTestRunning {
         return .ended(
             .basal,
             sentence: paragraphs.first
-                ?? String(localized: "Something changed during the fast, so the result can't be trusted. Try again."),
+                ?? String(
+                    localized: "Something changed during the fast, so the result can't be trusted. Try again.",
+                    table: "Fork"
+                ),
             modeBack: modeIsBack(for: test)
         )
     }

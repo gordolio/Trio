@@ -15,7 +15,7 @@ struct ServingPickerView: View {
                 Text(item.servingUnit)
                     .font(.subheadline.weight(.medium))
                     .foregroundColor(.primary)
-                Text("\(formatCount(item.servingCount)) per serving")
+                Text("\(formatCount(item.servingCount)) per serving", tableName: "Fork")
                     .font(.caption2)
                     .foregroundColor(.secondary)
             }

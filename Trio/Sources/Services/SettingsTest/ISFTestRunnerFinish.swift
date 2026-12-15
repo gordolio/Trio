@@ -341,7 +341,7 @@ extension ISFTestRunner {
         let windowStart = test.bolusWindowStart
         let bolusAt = test.bolusAt
         let reads = self.reads
-        let dosed = String(localized: "Trio dosed during the test, so Basal Testing wasn't on the whole time.")
+        let dosed = String(localized: "Trio dosed during the test, so Basal Testing wasn't on the whole time.", table: "Fork")
         return await BasalTestEvaluator.firstInterference([
             (name: "carbs", read: {
                 let entries = try await reads.fetchCarbEntries(
@@ -349,7 +349,7 @@ extension ISFTestRunner {
                     to: end
                 )
                 return SettingsTestCarbRule.spoil(entries, startedAt: start, kept: kept)
-                    ? String(localized: "Carbs were logged during the test.")
+                    ? String(localized: "Carbs were logged during the test.", table: "Fork")
                     : nil
             }),
             // From Begin: a suspend, an alarm, or a site or reservoir change means basal or the bolus may not have gone in
@@ -364,7 +364,7 @@ extension ISFTestRunner {
                 guard let bolusAt else { return nil }
                 let boluses = try await reads.fetchBoluses(from: start, to: end)
                 return ISFTestEvaluator.hasExtraBolus(boluses, after: bolusAt)
-                    ? String(localized: "Another bolus was given during the test.")
+                    ? String(localized: "Another bolus was given during the test.", table: "Fork")
                     : nil
             }),
             (name: "Trio's SMBs", read: {

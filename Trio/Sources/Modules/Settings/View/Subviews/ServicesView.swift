@@ -32,10 +32,10 @@ struct ServicesView: BaseView {
             .listRowBackground(Color.chart)
 
             Section(
-                header: Text("AI"),
+                header: Text("AI", tableName: "Fork"),
                 content: {
-                    Text("AI Provider").navigationLink(to: .aiServiceSettings, from: self)
-                    Text("AI Assistants").navigationLink(to: .aiAssistantsConfig, from: self)
+                    Text("AI Provider", tableName: "Fork").navigationLink(to: .aiServiceSettings, from: self)
+                    Text("AI Assistants", tableName: "Fork").navigationLink(to: .aiAssistantsConfig, from: self)
                 }
             )
             .listRowBackground(Color.chart)

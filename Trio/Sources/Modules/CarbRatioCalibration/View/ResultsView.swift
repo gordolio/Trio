@@ -35,7 +35,7 @@ extension CarbRatioCalibration {
             VStack(spacing: 8) {
                 resultIcon
 
-                Text("Test Complete")
+                Text("Test Complete", tableName: "Fork")
                     .font(.title2)
                     .fontWeight(.semibold)
 
@@ -65,7 +65,7 @@ extension CarbRatioCalibration {
 
         @ViewBuilder private func glucoseChart(testState: CalibrationTestState) -> some View {
             VStack(spacing: 8) {
-                Text("Glucose During Test")
+                Text("Glucose During Test", tableName: "Fork")
                     .font(.headline)
 
                 // Simple representation without actual chart data
@@ -105,7 +105,7 @@ extension CarbRatioCalibration {
                     let delta = (testState.endingGlucose ?? testState.startingGlucose) - testState.startingGlucose
                     let deltaSign = delta >= 0 ? "+" : ""
 
-                    Text("Change: \(deltaSign)\(state.formatGlucose(abs(delta))) \(state.unitsLabel)")
+                    Text("Change: \(deltaSign)\(state.formatGlucose(abs(delta))) \(state.unitsLabel)", tableName: "Fork")
                         .font(.subheadline)
                         .foregroundColor(resultColor(for: testState.resultInterpretation))
                         .padding(.vertical, 8)
@@ -114,7 +114,7 @@ extension CarbRatioCalibration {
                         .cornerRadius(8)
 
                     // Target range indicator
-                    Text("Target range: ±\(state.formatGlucose(20)) \(state.unitsLabel)")
+                    Text("Target range: ±\(state.formatGlucose(20)) \(state.unitsLabel)", tableName: "Fork")
                         .font(.caption)
                         .foregroundColor(.secondary)
                 }
@@ -127,7 +127,7 @@ extension CarbRatioCalibration {
 
         @ViewBuilder private var testSummary: some View {
             VStack(spacing: 12) {
-                Text("Test Summary")
+                Text("Test Summary", tableName: "Fork")
                     .font(.headline)
 
                 if let testState = state.testState {
@@ -172,7 +172,8 @@ extension CarbRatioCalibration {
                                     .font(.caption)
                                     .foregroundColor(.secondary)
                                 Text(
-                                    "\(state.testState?.carbRatioAtTestTime.formatted(.number.precision(.fractionLength(1))) ?? "--") g/U"
+                                    "\(state.testState?.carbRatioAtTestTime.formatted(.number.precision(.fractionLength(1))) ?? "--") g/U",
+                                    tableName: "Fork"
                                 )
                                 .font(.title3)
                             }
@@ -181,10 +182,10 @@ extension CarbRatioCalibration {
                                 .foregroundColor(.secondary)
 
                             VStack {
-                                Text("Suggested")
+                                Text("Suggested", tableName: "Fork")
                                     .font(.caption)
                                     .foregroundColor(.secondary)
-                                Text("\(suggestedRatio.formatted(.number.precision(.fractionLength(1)))) g/U")
+                                Text("\(suggestedRatio.formatted(.number.precision(.fractionLength(1)))) g/U", tableName: "Fork")
                                     .font(.title3)
                                     .fontWeight(.bold)
                                     .foregroundColor(.accentColor)
@@ -205,22 +206,22 @@ extension CarbRatioCalibration {
                     Button {
                         state.showRatioUpdateOptions = true
                     } label: {
-                        Text("Apply Suggested Ratio")
+                        Text("Apply Suggested Ratio", tableName: "Fork")
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.testPrimary)
                     .confirmationDialog(
-                        "Apply Ratio Change",
+                        String(localized: "Apply Ratio Change", table: "Fork"),
                         isPresented: $state.showRatioUpdateOptions,
                         titleVisibility: .visible
                     ) {
-                        Button("Current time slot only") {
+                        Button(String(localized: "Current time slot only", table: "Fork")) {
                             Task {
                                 await state.applySuggestedRatio(option: .currentSlotOnly(timeRange: ""))
                                 state.hideModal()
                             }
                         }
-                        Button("All time slots") {
+                        Button(String(localized: "All time slots", table: "Fork")) {
                             Task {
                                 await state.applySuggestedRatio(option: .allSlots)
                                 state.hideModal()
@@ -228,7 +229,7 @@ extension CarbRatioCalibration {
                         }
                         Button("Cancel", role: .cancel) {}
                     } message: {
-                        Text("How would you like to apply the new ratio?")
+                        Text("How would you like to apply the new ratio?", tableName: "Fork")
                     }
                 }
 
@@ -236,8 +237,11 @@ extension CarbRatioCalibration {
                     state.dismissResults()
                     state.hideModal()
                 } label: {
-                    Text(state.testState?.suggestedNewRatio != nil ? "Keep Current Ratio" : "Done")
-                        .frame(maxWidth: .infinity)
+                    Text(
+                        state.testState?
+                            .suggestedNewRatio != nil ? String(localized: "Keep Current Ratio", table: "Fork") : "Done"
+                    )
+                    .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.testSecondary)
             }

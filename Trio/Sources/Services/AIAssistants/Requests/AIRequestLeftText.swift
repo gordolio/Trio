@@ -8,23 +8,35 @@ enum AIRequestLeftText {
         switch left {
         case .claimed(.watch):
             return (
-                String(localized: "Logged on your watch", comment: "The request was carried out on the Apple Watch"),
+                String(
+                    localized: "Logged on your watch",
+                    table: "Fork",
+                    comment: "The request was carried out on the Apple Watch"
+                ),
                 true
             )
         case .claimed(.phone):
             return (
-                String(localized: "Logged on your iPhone", comment: "The request was carried out on the iPhone"),
+                String(localized: "Logged on your iPhone", table: "Fork", comment: "The request was carried out on the iPhone"),
                 true
             )
         case .declined(.phone):
             return (
-                String(localized: "Declined on your iPhone", comment: "The wearer declined the request on the iPhone"),
+                String(
+                    localized: "Declined on your iPhone",
+                    table: "Fork",
+                    comment: "The wearer declined the request on the iPhone"
+                ),
                 false
             )
         case .declined(.dismissed),
              .declined(.watch):
             return (
-                String(localized: "Declined on your watch", comment: "The wearer declined the request on the Apple Watch"),
+                String(
+                    localized: "Declined on your watch",
+                    table: "Fork",
+                    comment: "The wearer declined the request on the Apple Watch"
+                ),
                 false
             )
         case .expired:
@@ -32,14 +44,14 @@ enum AIRequestLeftText {
         case .withdrawn:
             return (
                 String(
-                    localized: "Canceled by \(source)",
+                    localized: "Canceled by \(source)", table: "Fork",
                     comment: "The assistant canceled the request. The placeholder is the assistant's name"
                 ),
                 false
             )
         case .replaced:
             return (
-                String(localized: "Replaced by a newer request", comment: "A newer request took this one's place"),
+                String(localized: "Replaced by a newer request", table: "Fork", comment: "A newer request took this one's place"),
                 false
             )
         }

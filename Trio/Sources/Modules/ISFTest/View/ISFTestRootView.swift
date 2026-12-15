@@ -9,9 +9,12 @@ extension ISFTest {
 
         var body: some View {
             WizardLayout(state: state)
-                .navigationTitle("ISF Test")
+                .navigationTitle(String(localized: "ISF Test", table: "Fork"))
                 .navigationBarTitleDisplayMode(.inline)
-                .alert("Something went wrong", isPresented: .constant(state.errorMessage != nil)) {
+                .alert(
+                    String(localized: "Something went wrong", table: "Fork"),
+                    isPresented: .constant(state.errorMessage != nil)
+                ) {
                     Button("OK") { state.errorMessage = nil }
                 } message: {
                     Text(state.errorMessage ?? "")

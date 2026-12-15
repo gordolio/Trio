@@ -838,9 +838,9 @@ final class BaseSettingsTestService: SettingsTestService, Injectable {
     /// (`SettingsTestHooks`).
     static func expiryContent(kind: SettingsTestKind) -> UNMutableNotificationContent {
         let content = UNMutableNotificationContent()
-        content.title = String(localized: "Test time is up")
+        content.title = String(localized: "Test time is up", table: "Fork")
         content.body = String(
-            localized: "Your \(kind.title) test has run its course. Open Trio to return to your normal dosing."
+            localized: "Your \(kind.title) test has run its course. Open Trio to return to your normal dosing.", table: "Fork"
         )
         content.sound = .default
         content.categoryIdentifier = SettingsTestNotice.category

@@ -61,11 +61,11 @@ enum GlucoseTabletBrand: String, CaseIterable, Identifiable, Equatable {
     var description: String {
         switch self {
         case .dex4:
-            return String(localized: "Fast-acting glucose tablets, 4g carbs each")
+            return String(localized: "Fast-acting glucose tablets, 4g carbs each", table: "Fork")
         case .reliOn:
-            return String(localized: "ReliOn glucose tablets, 4g carbs each")
+            return String(localized: "ReliOn glucose tablets, 4g carbs each", table: "Fork")
         case .trueplus:
-            return String(localized: "TruePlus glucose tablets, 3.75g carbs each")
+            return String(localized: "TruePlus glucose tablets, 3.75g carbs each", table: "Fork")
         }
     }
 

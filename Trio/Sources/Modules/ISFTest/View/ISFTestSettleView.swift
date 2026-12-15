@@ -16,7 +16,7 @@ extension ISFTest {
                 SettingsTestScreen(paintsBackground: false) {
                     SettingsTestHeader(
                         icon: Step.settle.iconName,
-                        title: String(localized: "Settling"),
+                        title: String(localized: "Settling", table: "Fork"),
                         subtitle: state.settleLine
                     )
 
@@ -70,24 +70,24 @@ extension ISFTest {
                     }
                 } footer: {
                     if state.settleTimeUpQuestion != nil {
-                        Button("Count It and Go On") { state.countAndGoOn() }
+                        Button(String(localized: "Count It and Go On", table: "Fork")) { state.countAndGoOn() }
                             .buttonStyle(.testPrimary)
                             .disabled(state.isEnding)
                     }
-                    Button("Cancel Test") { showsCancelConfirmation = true }
+                    Button(String(localized: "Cancel Test", table: "Fork")) { showsCancelConfirmation = true }
                         .buttonStyle(.testSecondary)
                         // Off while the test ends.
                         .disabled(state.isEnding)
                         // On the button, so where the dialog shows as a popover it points at the button.
                         .confirmationDialog(
-                            "Cancel the test?",
+                            String(localized: "Cancel the test?", table: "Fork"),
                             isPresented: $showsCancelConfirmation,
                             titleVisibility: .visible
                         ) {
-                            Button("Cancel Test", role: .destructive) { state.discard() }
-                            Button("Keep Going", role: .cancel) {}
+                            Button(String(localized: "Cancel Test", table: "Fork"), role: .destructive) { state.discard() }
+                            Button(String(localized: "Keep Going", table: "Fork"), role: .cancel) {}
                         } message: {
-                            Text("Your usual dosing mode comes back, and nothing is saved.")
+                            Text("Your usual dosing mode comes back, and nothing is saved.", tableName: "Fork")
                         }
                 }
             }
@@ -105,17 +105,17 @@ extension ISFTest {
             let detail: String
             let rowState: SettingsTestCheckState
             if let loopedAt {
-                detail = String(localized: "Done at \(loopedAt.formatted(date: .omitted, time: .shortened))")
+                detail = String(localized: "Done at \(loopedAt.formatted(date: .omitted, time: .shortened))", table: "Fork")
                 rowState = .passed
             } else if noLoop {
-                detail = String(localized: "Not yet")
+                detail = String(localized: "Not yet", table: "Fork")
                 rowState = .warning
             } else {
-                detail = String(localized: "Waiting")
+                detail = String(localized: "Waiting", table: "Fork")
                 rowState = .pending
             }
             return SettingsTestCheckRow(
-                title: String(localized: "Trio's first loop in Basal Testing"),
+                title: String(localized: "Trio's first loop in Basal Testing", table: "Fork"),
                 detail: detail,
                 state: rowState
             )
@@ -127,17 +127,17 @@ extension ISFTest {
             let detail: String
             let rowState: SettingsTestCheckState
             if case .tooFewReadings = state.settling {
-                detail = state.settleReadingsText ?? String(localized: "Not yet")
+                detail = state.settleReadingsText ?? String(localized: "Not yet", table: "Fork")
                 rowState = .warning
             } else if let text = state.settleReadingsText {
                 detail = text
                 rowState = (state.settleReadings ?? 0) >= Config.settleReadings ? .passed : .pending
             } else {
-                detail = String(localized: "Waiting")
+                detail = String(localized: "Waiting", table: "Fork")
                 rowState = .pending
             }
             return SettingsTestCheckRow(
-                title: String(localized: "Glucose readings with SMBs off"),
+                title: String(localized: "Glucose readings with SMBs off", table: "Fork"),
                 detail: detail,
                 state: rowState
             )
@@ -150,8 +150,9 @@ extension ISFTest {
             if case .tempBasalRunning = state.settling { timedOut = true } else { timedOut = false }
             guard timedOut || state.settleTempBasalRunning else { return nil }
             return SettingsTestCheckRow(
-                title: String(localized: "No temp basal running"),
-                detail: timedOut ? String(localized: "Still running") : String(localized: "Waiting for it to end"),
+                title: String(localized: "No temp basal running", table: "Fork"),
+                detail: timedOut ? String(localized: "Still running", table: "Fork") :
+                    String(localized: "Waiting for it to end", table: "Fork"),
                 state: timedOut ? .warning : .pending
             )
         }
@@ -161,8 +162,8 @@ extension ISFTest {
             if let line = state.test?.iobLine {
                 let detail = state.currentIOB.map { current in
                     let iob = SettingsTestFormat.keepTogether(state.formatSignedUnits(current), unit: "U")
-                    return String(localized: "\(iob), line \(state.lineText(line))")
-                } ?? String(localized: "Waiting for Trio's insulin on board")
+                    return String(localized: "\(iob), line \(state.lineText(line))", table: "Fork")
+                } ?? String(localized: "Waiting for Trio's insulin on board", table: "Fork")
                 SettingsTestCheckRow(
                     title: String(localized: "Insulin on board"),
                     detail: detail,
@@ -178,15 +179,21 @@ extension ISFTest {
             else { return nil }
             let minutes = ISFTestEvaluator.settleMinutesLeft(startedAt: test.startedAt, now: now)
             guard minutes > 0 else { return nil }
-            return String(localized: "Up to \(minutes) min more")
+            return String(localized: "Up to \(minutes) min more", table: "Fork")
         }
 
         /// A bolus given while settling: an SMB Trio decided before Begin, or one given by hand.
         private func strayBolusText(_ bolus: ISFTestSettlingBolus) -> String {
             let units = SettingsTestFormat.keepTogether(state.formatUnits(bolus.units), unit: "U")
             return bolus.isSMB
-                ? String(localized: "Trio gave \(units) (an SMB) as the test began. It's in your insulin on board.")
-                : String(localized: "A bolus of \(units) was given during settling. It's in your insulin on board.")
+                ? String(
+                    localized: "Trio gave \(units) (an SMB) as the test began. It's in your insulin on board.",
+                    table: "Fork"
+                )
+                : String(
+                    localized: "A bolus of \(units) was given during settling. It's in your insulin on board.",
+                    table: "Fork"
+                )
         }
     }
 }

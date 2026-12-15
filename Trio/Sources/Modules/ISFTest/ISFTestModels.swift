@@ -112,20 +112,33 @@ enum ISFTestBolusCondition: Equatable {
     var note: String {
         switch self {
         case .atOrBelowTarget:
-            return String(localized: "The bolus came with your glucose at or below your target, so the test can't be judged.")
+            return String(
+                localized: "The bolus came with your glucose at or below your target, so the test can't be judged.",
+                table: "Fork"
+            )
         case .tabletsNotActed:
-            return String(localized: "The bolus came before the tablets raised your glucose, so the test can't be judged.")
+            return String(
+                localized: "The bolus came before the tablets raised your glucose, so the test can't be judged.",
+                table: "Fork"
+            )
         case .glucoseMoving:
-            return String(localized: "The bolus came while your glucose was still moving, so the test can't be judged.")
+            return String(
+                localized: "The bolus came while your glucose was still moving, so the test can't be judged.",
+                table: "Fork"
+            )
         case .carbsOnBoard:
-            return String(localized: "The bolus came with carbs on board, so the test can't be judged.")
+            return String(localized: "The bolus came with carbs on board, so the test can't be judged.", table: "Fork")
         case .iobOverLine:
             return String(
-                localized: "The bolus came with more insulin on board than the test allows, so the test can't be judged."
+                localized: "The bolus came with more insulin on board than the test allows, so the test can't be judged.",
+                table: "Fork"
             )
         case .isfChanges:
             // The Result's own words for a test something changed in: there are none yet for this one.
-            return String(localized: "Something changed during the test, so the result can't be trusted. Try again.")
+            return String(
+                localized: "Something changed during the test, so the result can't be trusted. Try again.",
+                table: "Fork"
+            )
         case .unread:
             return ISFTestEvaluator.historyUnreadNote
         }
@@ -1255,8 +1268,8 @@ enum ISFTestEvaluator {
         guard let iob = shownIOBAtBolus(of: test) else { return bolusText }
         let iobText = SettingsTestFormat.keepTogether(format(abs(iob)), unit: "U")
         return iob < 0
-            ? String(localized: "\(bolusText) less \(iobText) Trio held back")
-            : String(localized: "\(bolusText) plus \(iobText) on board")
+            ? String(localized: "\(bolusText) less \(iobText) Trio held back", table: "Fork")
+            : String(localized: "\(bolusText) plus \(iobText) on board", table: "Fork")
     }
 
     /// The units that went in: the bolus as the pump history holds it (`bolusAmount`), plus the insulin on board at it,
@@ -1361,16 +1374,16 @@ enum ISFTestEvaluator {
             formatter.locale = locale
             formatter.dateTimeStyle = .named
             let when = formatter.localizedString(for: lastSteady, relativeTo: now)
-            return String(localized: "Last basal test was steady, \(when)")
+            return String(localized: "Last basal test was steady, \(when)", table: "Fork")
         case .noSteadyTest:
-            return String(localized: "No steady basal test yet")
+            return String(localized: "No steady basal test yet", table: "Fork")
         case .changedSince:
-            return String(localized: "Basal rates changed since the last test")
+            return String(localized: "Basal rates changed since the last test", table: "Fork")
         case let .lastWasNot(direction, _):
             switch direction {
-            case .increase: return String(localized: "The last basal test said basal looks too low")
-            case .decrease: return String(localized: "The last basal test said basal looks too high")
-            case .keep: return String(localized: "No steady basal test yet")
+            case .increase: return String(localized: "The last basal test said basal looks too low", table: "Fork")
+            case .decrease: return String(localized: "The last basal test said basal looks too high", table: "Fork")
+            case .keep: return String(localized: "No steady basal test yet", table: "Fork")
             }
         }
     }
@@ -1525,7 +1538,10 @@ enum ISFTestEvaluator {
 
     /// What the Result says when a record read to check the test couldn't be read.
     static var historyUnreadNote: String {
-        String(localized: "Trio couldn't read part of the history to check the test, so it can't say what your ISF did.")
+        String(
+            localized: "Trio couldn't read part of the history to check the test, so it can't say what your ISF did.",
+            table: "Fork"
+        )
     }
 
     /// Whether the low threshold Basal Testing suspends at, `threshold` (the user's, or 72 mg/dL if that is higher), is at
@@ -1887,16 +1903,24 @@ enum ISFTestEvaluator {
             return Ending(
                 reason: .interrupted,
                 at: at,
-                note: String(localized: "Trio suspended insulin for a low before the dose.")
+                note: String(localized: "Trio suspended insulin for a low before the dose.", table: "Fork")
             )
         case let .low(at):
             return Ending(reason: .low, at: at, note: nil)
         case let .carbsLogged(at):
-            return Ending(reason: .interrupted, at: at, note: String(localized: "Carbs were logged during the test."))
+            return Ending(
+                reason: .interrupted,
+                at: at,
+                note: String(localized: "Carbs were logged during the test.", table: "Fork")
+            )
         case let .carbsUnreadable(at):
             return Ending(reason: .interrupted, at: at, note: carbsUnreadableNote)
         case let .extraBolus(at):
-            return Ending(reason: .interrupted, at: at, note: String(localized: "Another bolus was given during the test."))
+            return Ending(
+                reason: .interrupted,
+                at: at,
+                note: String(localized: "Another bolus was given during the test.", table: "Fork")
+            )
         case .modeChanged:
             return Ending(reason: .interrupted, at: nil, note: modeChangedNote)
         case .modeChangedRestored:
@@ -1905,7 +1929,10 @@ enum ISFTestEvaluator {
             return Ending(
                 reason: .interrupted,
                 at: at,
-                note: String(localized: "Basal was stopped during the test, and Trio can't tell whether it was for a low.")
+                note: String(
+                    localized: "Basal was stopped during the test, and Trio can't tell whether it was for a low.",
+                    table: "Fork"
+                )
             )
         case .noBolus:
             return Ending(reason: .noBolus, at: doseDeadline, note: nil)
@@ -1917,7 +1944,10 @@ enum ISFTestEvaluator {
             return Ending(
                 reason: .interrupted,
                 at: nil,
-                note: String(localized: "The bolus was cancelled before any insulin was delivered, so there's nothing to judge.")
+                note: String(
+                    localized: "The bolus was cancelled before any insulin was delivered, so there's nothing to judge.",
+                    table: "Fork"
+                )
             )
         case let .pumpInterrupted(at):
             return Ending(reason: .interrupted, at: at, note: pumpInterruptedNote)
@@ -1930,22 +1960,31 @@ enum ISFTestEvaluator {
 
     /// What the Result says when the pump was suspended, gave an alarm, or had its site or reservoir changed.
     static var pumpInterruptedNote: String {
-        String(localized: "Your pump was suspended, gave an alarm, or had its site or reservoir changed during the test.")
+        String(
+            localized: "Your pump was suspended, gave an alarm, or had its site or reservoir changed during the test.",
+            table: "Fork"
+        )
     }
 
     /// What the Result says when the service ended the test because carbs couldn't be read.
     static var carbsUnreadableNote: String {
-        String(localized: "Trio couldn't read your carbs to check the test, so it brought your usual dosing back.")
+        String(localized: "Trio couldn't read your carbs to check the test, so it brought your usual dosing back.", table: "Fork")
     }
 
     /// What the Result says when settling didn't finish in the time for it and the dose.
     static var settlingTimedOutNote: String {
-        String(localized: "Settling didn't finish in time, so Trio brought your usual dosing back. Nothing was saved.")
+        String(
+            localized: "Settling didn't finish in time, so Trio brought your usual dosing back. Nothing was saved.",
+            table: "Fork"
+        )
     }
 
     /// What the Result says when the service ended the test for no bolus before it saw the one the runner found.
     static var bolusNotSeenNote: String {
-        String(localized: "Trio didn't see the bolus in time, so it brought your usual dosing back. Nothing was saved.")
+        String(
+            localized: "Trio didn't see the bolus in time, so it brought your usual dosing back. Nothing was saved.",
+            table: "Fork"
+        )
     }
 
     /// The note a finished test keeps and its notice says, worded from the mode in force once it ended: one that says the
@@ -1956,19 +1995,24 @@ enum ISFTestEvaluator {
         guard !modeBack, let note else { return note }
         if note == carbsUnreadableNote { return historyUnreadNote }
         if note == modeChangedRestoredNote { return modeChangedNote }
-        if note == settlingTimedOutNote { return String(localized: "Settling didn't finish in time. Nothing was saved.") }
-        if note == bolusNotSeenNote { return String(localized: "Trio didn't see the bolus in time. Nothing was saved.") }
+        if note ==
+            settlingTimedOutNote { return String(localized: "Settling didn't finish in time. Nothing was saved.", table: "Fork") }
+        if note ==
+            bolusNotSeenNote { return String(localized: "Trio didn't see the bolus in time. Nothing was saved.", table: "Fork") }
         return note
     }
 
     /// What the Result says when another mode was picked during the test.
     static var modeChangedNote: String {
-        String(localized: "The dosing mode changed during the test.")
+        String(localized: "The dosing mode changed during the test.", table: "Fork")
     }
 
     /// The same, when the session's end put the usual mode back, because Basal Testing was on again by then.
     static var modeChangedRestoredNote: String {
-        String(localized: "The dosing mode changed during the test, so it has no result. Your usual dosing mode is back.")
+        String(
+            localized: "The dosing mode changed during the test, so it has no result. Your usual dosing mode is back.",
+            table: "Fork"
+        )
     }
 
     /// Whether a finish for `reason` reads the suspend history once more after normal dosing is back (`finishing`). A
@@ -2033,18 +2077,18 @@ enum ISFTestEvaluator {
         endGlucose: Int? = nil
     ) -> String {
         switch outcome {
-        case .accurate: return String(localized: "Glucose fell by about your ISF")
+        case .accurate: return String(localized: "Glucose fell by about your ISF", table: "Fork")
         case .tooHigh:
             if let startGlucose, let endGlucose, endGlucose > startGlucose {
-                return String(localized: "Glucose rose instead of falling")
+                return String(localized: "Glucose rose instead of falling", table: "Fork")
             }
-            return String(localized: "Glucose fell less than your ISF")
+            return String(localized: "Glucose fell less than your ISF", table: "Fork")
         case .tooLow:
             return reason == .low
-                ? String(localized: "Trio suspended insulin for a low")
-                : String(localized: "Glucose fell more than your ISF")
-        case .inconclusive: return String(localized: "Ended too soon to tell")
-        case .invalid: return String(localized: "Test was interrupted")
+                ? String(localized: "Trio suspended insulin for a low", table: "Fork")
+                : String(localized: "Glucose fell more than your ISF", table: "Fork")
+        case .inconclusive: return String(localized: "Ended too soon to tell", table: "Fork")
+        case .invalid: return String(localized: "Test was interrupted", table: "Fork")
         }
     }
 

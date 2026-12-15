@@ -39,23 +39,23 @@ enum BasalTest {
 
         // Each link is named for its page, so two on one screen can be told apart.
         static var fastingTestsLink: SettingsTestDocsLink {
-            SettingsTestDocsLink(title: String(localized: "Fasting tests in Trio docs"), url: fastingTests)
+            SettingsTestDocsLink(title: String(localized: "Fasting tests in Trio docs", table: "Fork"), url: fastingTests)
         }
 
         static var iobPatternsLink: SettingsTestDocsLink {
-            SettingsTestDocsLink(title: String(localized: "IOB patterns in Trio docs"), url: iobPatterns)
+            SettingsTestDocsLink(title: String(localized: "IOB patterns in Trio docs", table: "Fork"), url: iobPatterns)
         }
 
         static var adjustingBasalLink: SettingsTestDocsLink {
-            SettingsTestDocsLink(title: String(localized: "Adjusting basal in Trio docs"), url: adjustmentSize)
+            SettingsTestDocsLink(title: String(localized: "Adjusting basal in Trio docs", table: "Fork"), url: adjustmentSize)
         }
 
         static var overridesLink: SettingsTestDocsLink {
-            SettingsTestDocsLink(title: String(localized: "Overrides in Trio docs"), url: overrides)
+            SettingsTestDocsLink(title: String(localized: "Overrides in Trio docs", table: "Fork"), url: overrides)
         }
 
         static var tempTargetsLink: SettingsTestDocsLink {
-            SettingsTestDocsLink(title: String(localized: "Temp Targets in Trio docs"), url: tempTargets)
+            SettingsTestDocsLink(title: String(localized: "Temp Targets in Trio docs", table: "Fork"), url: tempTargets)
         }
 
         // Fasting tests
@@ -90,9 +90,9 @@ enum BasalTest {
 
         var title: String {
             switch self {
-            case .check: return String(localized: "Check")
-            case .fast: return String(localized: "Fast")
-            case .result: return String(localized: "Result")
+            case .check: return String(localized: "Check", table: "Fork")
+            case .fast: return String(localized: "Fast", table: "Fork")
+            case .result: return String(localized: "Result", table: "Fork")
             }
         }
 

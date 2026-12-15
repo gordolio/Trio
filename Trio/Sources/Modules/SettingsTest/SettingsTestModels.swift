@@ -27,11 +27,14 @@ enum SettingsTestKind: String, JSON, CaseIterable, Identifiable {
     var summary: String {
         switch self {
         case .carbRatio:
-            return String(localized: "Take a known amount of fast carbs with a matching bolus and see where glucose ends up.")
+            return String(
+                localized: "Take a known amount of fast carbs with a matching bolus and see where glucose ends up.",
+                table: "Fork"
+            )
         case .basal:
-            return String(localized: "Fast without Trio's adjustments and see whether glucose stays steady.")
+            return String(localized: "Fast without Trio's adjustments and see whether glucose stays steady.", table: "Fork")
         case .isf:
-            return String(localized: "Give a correction dose from a steady high and see where glucose lands.")
+            return String(localized: "Give a correction dose from a steady high and see where glucose lands.", table: "Fork")
         }
     }
 
@@ -56,7 +59,7 @@ extension SettingsTestKind {
     ) -> String? {
         if case .ready = gate { return nil }
         let text = ISFTestEvaluator.basalGateText(gate, now: now, locale: locale)
-        return String(localized: "\(text). You can still start.")
+        return String(localized: "\(text). You can still start.", table: "Fork")
     }
 
     /// An insulin sensitivity in mg/dL per unit as the hub lists it, in the user's units, e.g. "50 mg/dL/U". The unit
@@ -73,21 +76,21 @@ extension SettingsTestKind {
         relative: (Date) -> String = { $0.formatted(.relative(presentation: .named)) }
     ) -> String {
         guard let lastTest = period.lastTest, let direction = period.lastDirection else {
-            return String(localized: "Not tested yet")
+            return String(localized: "Not tested yet", table: "Fork")
         }
-        if period.changedSince { return String(localized: "Changed since the last test") }
+        if period.changedSince { return String(localized: "Changed since the last test", table: "Fork") }
         let when = relative(lastTest)
         switch (self, direction) {
-        case (.basal, .keep): return String(localized: "Steady \(when)")
-        case (.basal, .increase): return String(localized: "Basal looked too low \(when)")
-        case (.basal, .decrease): return String(localized: "Basal looked too high \(when)")
-        case (.isf, .keep): return String(localized: "Looked accurate \(when)")
-        case (.isf, .increase): return String(localized: "ISF looked too low \(when)")
-        case (.isf, .decrease): return String(localized: "ISF looked too high \(when)")
+        case (.basal, .keep): return String(localized: "Steady \(when)", table: "Fork")
+        case (.basal, .increase): return String(localized: "Basal looked too low \(when)", table: "Fork")
+        case (.basal, .decrease): return String(localized: "Basal looked too high \(when)", table: "Fork")
+        case (.isf, .keep): return String(localized: "Looked accurate \(when)", table: "Fork")
+        case (.isf, .increase): return String(localized: "ISF looked too low \(when)", table: "Fork")
+        case (.isf, .decrease): return String(localized: "ISF looked too high \(when)", table: "Fork")
         // The carb ratio test is being rebuilt and lists no periods, so these are never shown.
-        case (.carbRatio, .keep): return String(localized: "Looked accurate \(when)")
-        case (.carbRatio, .increase): return String(localized: "Carb ratio looked too low \(when)")
-        case (.carbRatio, .decrease): return String(localized: "Carb ratio looked too high \(when)")
+        case (.carbRatio, .keep): return String(localized: "Looked accurate \(when)", table: "Fork")
+        case (.carbRatio, .increase): return String(localized: "Carb ratio looked too low \(when)", table: "Fork")
+        case (.carbRatio, .decrease): return String(localized: "Carb ratio looked too high \(when)", table: "Fork")
         }
     }
 
