@@ -17,16 +17,31 @@ import Testing
 @Suite("Fork string table") struct ForkStringTableTests {
     /// Strings in upstream's own code that upstream hasn't added to its catalog yet. Only upstream strings go here,
     /// never fork ones. Drop an entry once upstream's catalog has it.
-    static let upstreamUncatalogued: [(file: String, keyPrefix: String)] = [
-        ("Trio/Sources/Modules/AppDiagnostics/AppDiagnosticsStateModel.swift", "No crash reports or usage data."),
+    static let upstreamUncatalogued: [(file: String, key: String)] = [
+        (
+            "Trio/Sources/Modules/AppDiagnostics/AppDiagnosticsStateModel.swift",
+            "No crash reports or usage data. A minimal daily version check is still sent."
+        ),
         ("Trio/Sources/Modules/Home/View/Chart/ChartElements/GlucoseChartView.swift", "Glucose Chart"),
         ("Trio/Sources/Modules/Home/View/Chart/ChartElements/GlucoseChartView.swift", "Loading data..."),
         ("Trio/Sources/Modules/Onboarding/View/Animations/LogoBurstSplash.swift", "Main Content"),
-        ("Trio/Sources/Modules/Telemetry/View/TelemetryPrivacyView.swift", "All glucose, insulin, and carb data."),
-        ("Trio/Sources/Modules/Telemetry/View/TelemetryPrivacyView.swift", "Crash reporting and anonymous usage"),
-        ("Trio/Sources/Modules/Telemetry/View/TelemetryPrivacyView.swift", "Once a day (or after a new build"),
+        (
+            "Trio/Sources/Modules/Telemetry/View/TelemetryPrivacyView.swift",
+            "All glucose, insulin, and carb data. All therapy settings (basal, ISF, carb ratio, glucose targets). Your Nightscout URL and API token. Your Tidepool credentials. Remote-command secrets and APNS keys. Location data. Your logs are never sent automatically."
+        ),
+        (
+            "Trio/Sources/Modules/Telemetry/View/TelemetryPrivacyView.swift",
+            "Crash reporting and anonymous usage telemetry are enabled by default. Use the diagnostics-sharing chooser above to opt out: pick \"Crash Reports Only\" to keep crash reporting but disable telemetry, or \"Disable Sharing\" to turn off both. A minimal daily version check is still sent either way — see \"Anonymous telemetry\" below. Changes take effect immediately."
+        ),
+        (
+            "Trio/Sources/Modules/Telemetry/View/TelemetryPrivacyView.swift",
+            "Once a day (or after a new build is installed), Trio sends a small JSON object to a self-hosted endpoint maintained by the Trio team and hosted in the European Union. No third-party analytics service is involved."
+        ),
         ("Trio/Sources/Modules/Telemetry/View/TelemetryPrivacyView.swift", "Problem reports"),
-        ("Trio/Sources/Modules/Telemetry/View/TelemetryPrivacyView.swift", "Settings → Report a Problem is separate"),
+        (
+            "Trio/Sources/Modules/Telemetry/View/TelemetryPrivacyView.swift",
+            "Settings → Report a Problem is separate from telemetry, and it only sends when you fill in the form and tap send. A report can include your logs, which do contain glucose, insulin, carbs, and your therapy settings, along with any screenshots you attach and, unless you stay anonymous, the contact details you fill in. Reports go to a support server run by the Trio team in the European Union, are kept for 90 days at most and then deleted automatically. You can also delete one yourself at any time under Sent Reports."
+        ),
         ("Trio/Sources/Modules/Telemetry/View/TelemetryPrivacyView.swift", "What telemetry never sends"),
         ("Trio/Sources/Modules/WatchConfig/View/WatchConfigGarminView.swift", "Add Mock Garmin Watch"),
         ("Trio/Sources/Modules/WatchConfig/View/WatchConfigGarminView.swift", "Remove All Devices"),
@@ -52,7 +67,7 @@ import Testing
 
         let offenders = entries.filter { entry in
             !upstreamKeys.contains(entry.key) && !Self.upstreamUncatalogued.contains {
-                $0.file == entry.file && entry.key.hasPrefix($0.keyPrefix)
+                $0.file == entry.file && $0.key == entry.key
             }
         }
         .sorted { ($0.file, $0.line) < ($1.file, $1.line) }
@@ -81,11 +96,12 @@ import Testing
             guard let walker = fm.enumerator(at: Self.repoRoot.appendingPathComponent(folder), includingPropertiesForKeys: nil)
             else { continue }
             for case let url as URL in walker where url.pathExtension == "swift" {
-                let text = try String(contentsOf: url, encoding: .utf8)
+                // Comments are blanked so a commented-out tableName doesn't count; newlines stay for line numbers.
+                let text = Self.blankingComments(try String(contentsOf: url, encoding: .utf8))
                 let file = String(url.path.dropFirst(Self.repoRoot.path.count + 1))
                 let range = NSRange(text.startIndex..., in: text)
                 for match in call.matches(in: text, range: range) {
-                    let key = String(text[Range(match.range(at: 1), in: text)!])
+                    let key = Self.decoded(String(text[Range(match.range(at: 1), in: text)!]))
                     let rest = String(text[Range(match.range(at: 2), in: text)!])
                     // Only "Fork" counts: nil, "" and "Localizable" all select upstream's table.
                     let namesForkTable = rest.range(of: #"tableName\s*:\s*"Fork""#, options: .regularExpression) != nil
@@ -103,6 +119,97 @@ import Testing
             \(offenders.sorted().joined(separator: "\n"))
             """
         )
+    }
+
+    /// `text` with its `//` and `/* */` comments replaced by spaces, keeping newlines. String literals are left as they
+    /// are, so a `//` inside a URL stays.
+    static func blankingComments(_ text: String) -> String {
+        let chars = Array(text)
+        var out = ""
+        out.reserveCapacity(chars.count)
+        var i = 0
+        var inString = false
+        var multiline = false
+        func at(_ offset: Int) -> Character? { i + offset < chars.count ? chars[i + offset] : nil }
+
+        while i < chars.count {
+            let c = chars[i]
+            if inString {
+                out.append(c)
+                if c == "\\", let next = at(1) {
+                    out.append(next)
+                    i += 2
+                    continue
+                }
+                if multiline, c == "\"", at(1) == "\"", at(2) == "\"" {
+                    out.append("\"\"")
+                    i += 3
+                    inString = false
+                    continue
+                }
+                if !multiline, c == "\"" { inString = false }
+                i += 1
+            } else if c == "/", at(1) == "/" {
+                while i < chars.count, chars[i] != "\n" {
+                    out.append(" ")
+                    i += 1
+                }
+            } else if c == "/", at(1) == "*" {
+                var depth = 0 // Swift block comments nest
+                repeat {
+                    if chars[i] == "/", at(1) == "*" {
+                        depth += 1
+                        out.append("  ")
+                        i += 2
+                    } else if chars[i] == "*", at(1) == "/" {
+                        depth -= 1
+                        out.append("  ")
+                        i += 2
+                    } else {
+                        out.append(chars[i] == "\n" ? "\n" : " ")
+                        i += 1
+                    }
+                } while depth > 0 && i < chars.count
+            } else {
+                if c == "\"" {
+                    inString = true
+                    multiline = at(1) == "\"" && at(2) == "\""
+                    if multiline {
+                        out.append("\"\"\"")
+                        i += 3
+                        continue
+                    }
+                }
+                out.append(c)
+                i += 1
+            }
+        }
+        return out
+    }
+
+    /// The value of a Swift string literal's contents, so `Delete preset \"%@\"` matches the catalog key.
+    static func decoded(_ literal: String) -> String {
+        var out = ""
+        var chars = literal.makeIterator()
+        while let c = chars.next() {
+            guard c == "\\", let escaped = chars.next() else {
+                out.append(c)
+                continue
+            }
+            switch escaped {
+            case "n": out.append("\n")
+            case "t": out.append("\t")
+            case "r": out.append("\r")
+            case "0": out.append("\0")
+            case "u":
+                _ = chars.next() // {
+                var hex = ""
+                while let h = chars.next(), h != "}" { hex.append(h) }
+                if let value = UInt32(hex, radix: 16), let scalar = Unicode.Scalar(value) { out.append(Character(scalar)) }
+            default: out.append(escaped) // \" \\ \'
+            }
+        }
+        return out
     }
 
     /// Folders holding the app's own Swift sources, relative to the repo root.
