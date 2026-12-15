@@ -69,6 +69,43 @@ import Testing
         )
     }
 
+    /// The compiler's .stringsdata leaves out NSLocalizedString, but Xcode's catalog sync still adds those keys to
+    /// Localizable.xcstrings, so read the source for them.
+    @Test("New fork NSLocalizedString calls name the Fork table") func forkNSLocalizedStringsUseForkTable() throws {
+        let upstreamKeys = try Self.upstreamCatalogKeys()
+        let call = try NSRegularExpression(pattern: #"NSLocalizedString\(\s*"((?:[^"\\]|\\.)*)"\s*,([^)]*)"#)
+        let fm = FileManager.default
+
+        var offenders: [String] = []
+        for folder in Self.sourceFolders {
+            guard let walker = fm.enumerator(at: Self.repoRoot.appendingPathComponent(folder), includingPropertiesForKeys: nil)
+            else { continue }
+            for case let url as URL in walker where url.pathExtension == "swift" {
+                let text = try String(contentsOf: url, encoding: .utf8)
+                let file = String(url.path.dropFirst(Self.repoRoot.path.count + 1))
+                let range = NSRange(text.startIndex..., in: text)
+                for match in call.matches(in: text, range: range) {
+                    let key = String(text[Range(match.range(at: 1), in: text)!])
+                    let rest = String(text[Range(match.range(at: 2), in: text)!])
+                    guard !rest.contains("tableName:"), !upstreamKeys.contains(key) else { continue }
+                    let line = text[..<Range(match.range, in: text)!.lowerBound].filter { $0 == "\n" }.count + 1
+                    offenders.append("\(file):\(line): \"\(key)\"")
+                }
+            }
+        }
+        #expect(
+            offenders.isEmpty,
+            """
+            \(offenders.count) NSLocalizedString call(s) use upstream's Localizable table for a key it doesn't have. \
+            Add tableName: "Fork" and put the key in Fork.xcstrings.
+            \(offenders.sorted().joined(separator: "\n"))
+            """
+        )
+    }
+
+    /// Folders holding the app's own Swift sources, relative to the repo root.
+    static let sourceFolders = ["Trio", "Trio Watch App Extension", "Trio Watch Complication", "LiveActivity", "Model"]
+
     /// Keys in upstream's Localizable.xcstrings that have translations.
     static func upstreamCatalogKeys() throws -> Set<String> {
         let url = repoRoot.appendingPathComponent("Trio/Sources/Localizations/Main/Localizable.xcstrings")

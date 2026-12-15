@@ -1099,7 +1099,11 @@ struct AIFoodAnalysisView: View {
             if !state.isInAIMode {
                 // AI button
                 AnimatedRainbowButton(
-                    title: NSLocalizedString("Analyze Food with AI", comment: "Button label for AI-assisted food analysis"),
+                    title: NSLocalizedString(
+                        "Analyze Food with AI",
+                        tableName: "Fork",
+                        comment: "Button label for AI-assisted food analysis"
+                    ),
                     icon: "sparkles",
                     isLoading: state.isAnalyzingFood,
                     action: { showPhotoSourcePicker = true }

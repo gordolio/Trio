@@ -239,7 +239,8 @@ extension CarbRatioCalibration {
                 } label: {
                     Text(
                         state.testState?
-                            .suggestedNewRatio != nil ? String(localized: "Keep Current Ratio", table: "Fork") : "Done"
+                            .suggestedNewRatio != nil ? String(localized: "Keep Current Ratio", table: "Fork") :
+                            String(localized: "Done")
                     )
                     .frame(maxWidth: .infinity)
                 }

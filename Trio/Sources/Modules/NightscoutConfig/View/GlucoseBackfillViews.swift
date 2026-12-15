@@ -370,8 +370,11 @@ struct NightscoutBackfillSettingsButton: View {
                 if backfill.isRunning {
                     ProgressView()
                 }
-                Text(backfill.isRunning ? String(localized: "Backfilling…", table: "Fork") : "Backfill Glucose")
-                    .font(.title3)
+                Text(
+                    backfill
+                        .isRunning ? String(localized: "Backfilling…", table: "Fork") : String(localized: "Backfill Glucose")
+                )
+                .font(.title3)
             }
         }
         .frame(maxWidth: .infinity, alignment: .center)

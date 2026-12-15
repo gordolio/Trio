@@ -18,23 +18,43 @@ enum OpenAIServiceError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .missingAPIKey:
-            return NSLocalizedString("OpenRouter API key is not configured", comment: "Error when OpenRouter API key is missing")
+            return NSLocalizedString(
+                "OpenRouter API key is not configured",
+                tableName: "Fork",
+                comment: "Error when OpenRouter API key is missing"
+            )
         case .invalidImageData:
-            return NSLocalizedString("Unable to process the selected image", comment: "Error when image data is invalid")
+            return NSLocalizedString(
+                "Unable to process the selected image",
+                tableName: "Fork",
+                comment: "Error when image data is invalid"
+            )
         case let .networkError(error):
             return String(
-                format: NSLocalizedString("Network error: %@", comment: "Network error with description"),
+                format: NSLocalizedString("Network error: %@", tableName: "Fork", comment: "Network error with description"),
                 error.localizedDescription
             )
         case let .invalidResponse(statusCode):
             return String(
-                format: NSLocalizedString("Server returned error (status %d)", comment: "Server error with status code"),
+                format: NSLocalizedString(
+                    "Server returned error (status %d)",
+                    tableName: "Fork",
+                    comment: "Server error with status code"
+                ),
                 statusCode
             )
         case .decodingError:
-            return NSLocalizedString("Unable to parse the AI response", comment: "Error when response parsing fails")
+            return NSLocalizedString(
+                "Unable to parse the AI response",
+                tableName: "Fork",
+                comment: "Error when response parsing fails"
+            )
         case .noContentInResponse:
-            return NSLocalizedString("No content returned from AI", comment: "Error when AI returns empty response")
+            return NSLocalizedString(
+                "No content returned from AI",
+                tableName: "Fork",
+                comment: "Error when AI returns empty response"
+            )
         case let .incompatibleModel(modelID):
             return String(
                 localized: "\(modelID) is unavailable or does not support image analysis with structured responses.",
@@ -42,7 +62,7 @@ enum OpenAIServiceError: LocalizedError {
             )
         case .insufficientCredits:
             return NSLocalizedString(
-                "The AI provider is out of credits.",
+                "The AI provider is out of credits.", tableName: "Fork",
                 comment: "Error shown when an AI provider responds with an out-of-credits signal"
             )
         }

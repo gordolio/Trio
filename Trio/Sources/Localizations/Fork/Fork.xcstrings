@@ -55,6 +55,17 @@
       }
     },
     "%@ test in progress" : {},
+    "%@%@ +%d" : {
+      "comment" : "Summary showing main food item and count of others (1: emoji, 2: item name, 3: count of other items)",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@%2$@ +%3$d"
+          }
+        }
+      }
+    },
     "%@, %@ U" : {},
     "%@, %@ U with no carbs on board, in these hours over the past week" : {},
     "%@, %@ U with no carbs on board, in these hours over the week before the test" : {},
@@ -151,11 +162,17 @@
     "All day" : {},
     "All time slots" : {},
     "All time slots (adjust proportionally)" : {},
+    "Allow camera access in Settings, then try again." : {
+      "comment" : "Camera unavailable alert message"
+    },
     "Allow meal requests" : {},
     "Am I trending up or down?" : {},
     "An override or a temp target changes how much insulin Trio gives and how it reads your sensitivity, so the test wouldn't show what your ISF does on its own." : {},
     "An override or a temp target changes how much insulin Trio gives, so the fast wouldn't show what your basal rates do on their own." : {},
     "An override or temp target is running. End it first, then try again." : {},
+    "Analyze Food with AI" : {
+      "comment" : "Button label for AI-assisted food analysis"
+    },
     "Analyzing image…" : {
       "comment" : "Status shown while immediate food image analysis waits for its first result"
     },
@@ -218,6 +235,9 @@
     "Calibration Info" : {},
     "Calibration test timed out. Conditions did not stabilize within %lld minutes." : {},
     "Camera" : {},
+    "Camera Unavailable" : {
+      "comment" : "Camera unavailable alert title"
+    },
     "Can't tell from this fast" : {},
     "Can't tell from this test" : {},
     "Cancel Calibration Test?" : {},
@@ -453,6 +473,9 @@
     "Monitoring your glucose response. You'll be notified when results are ready." : {},
     "Morning" : {},
     "Needed" : {},
+    "Network error: %@" : {
+      "comment" : "Network error with description"
+    },
     "New" : {},
     "Next (5 min)" : {},
     "Nightscout denied access. Check your connection credentials." : {},
@@ -469,8 +492,14 @@
     "No carbs logged in the last 6 hours" : {},
     "No carbs on board" : {},
     "No compatible models match these filters." : {},
+    "No content returned from AI" : {
+      "comment" : "Error when AI returns empty response"
+    },
     "No food for 2 hours" : {},
     "No internet connection. Check your connection and try again." : {},
+    "No items selected" : {
+      "comment" : "Text shown when no food items are selected"
+    },
     "No new readings found" : {},
     "No other test running" : {},
     "No override or temp target" : {},
@@ -524,6 +553,9 @@
     "Open it below to follow along or stop it." : {},
     "Open the request again." : {},
     "Open this request on your iPhone." : {},
+    "OpenRouter API key is not configured" : {
+      "comment" : "Error when OpenRouter API key is missing"
+    },
     "OpenRouter Models" : {},
     "Opens the Treatment panel in Trio" : {
       "localizations" : {
@@ -553,6 +585,17 @@
     "Paste the connector URL as the server URL, choose OAuth, then create the plugin and install it." : {},
     "Per unit" : {},
     "Photo Library" : {},
+    "Position food or label within the frame" : {
+      "comment" : "Camera overlay subtitle for AI food scanning",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position food or label within the frame"
+          }
+        }
+      }
+    },
     "Pre-flight Checks" : {},
     "Preliminary total" : {
       "comment" : "Label for provisional total carbohydrate estimate"
@@ -626,6 +669,17 @@
     "SMBs stop when you begin. Your dose unlocks once it's within %@ of zero, up to %@." : {},
     "SMBs while not eating" : {},
     "Scan Food" : {},
+    "Scan Food or Nutrition Facts" : {
+      "comment" : "Camera overlay instruction for AI food scanning",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan Food or Nutrition Facts"
+          }
+        }
+      }
+    },
     "Scan Food with AI" : {
       "localizations" : {
         "en" : {
@@ -646,6 +700,9 @@
     "Selected: %@" : {},
     "Sent after the initial image result as an optional description addendum, while preserving the primary prompt as the cacheable request prefix." : {},
     "Sent with the original food image on each conversational refinement request." : {},
+    "Server returned error (status %d)" : {
+      "comment" : "Server error with status code"
+    },
     "Settings Tests" : {},
     "Settle" : {},
     "Settling" : {},
@@ -691,10 +748,16 @@
     "Suggested" : {},
     "Supporting Prompts" : {},
     "Swiping a request away on your watch declines it, unless it's open on your iPhone. Requests expire after 5 minutes." : {},
+    "Switch Camera" : {
+      "comment" : "Switch camera accessibility label"
+    },
     "Switch to your usual dosing mode first, so Trio can return you to it" : {},
     "Tablet Active" : {},
     "Tablet Effect" : {},
     "Take Glucose Tablets" : {},
+    "Take Photo" : {
+      "comment" : "Camera shutter accessibility label"
+    },
     "Take Tablets" : {},
     "Take a known amount of fast carbs with a matching bolus and see where glucose ends up." : {},
     "Take glucose tablets and deliver bolus" : {},
@@ -724,6 +787,9 @@
     "The %@ test is still running. Finish it first." : {},
     "The 4 hours from now cover more than one ISF." : {},
     "The 4 hours from now cover more than one ISF. The dose and the result use the one in force at your bolus. It doesn't hold up the start." : {},
+    "The AI provider is out of credits." : {
+      "comment" : "Error shown when an AI provider responds with an out-of-credits signal"
+    },
     "The arrow is your CGM's own and the change is over the last 30 minutes; they're here for you to judge and don't hold up the start." : {},
     "The arrow is your CGM's own. It's here for you to judge and doesn't hold up the start." : {},
     "The average of your last 3 CGM readings, where the fast starts from. Without a recent reading, this shows your newest one and how old it is. It's here for you to judge and doesn't hold up the start." : {},
@@ -862,6 +928,12 @@
       "comment" : "Placeholder for chat input"
     },
     "U/h avg" : {},
+    "Unable to parse the AI response" : {
+      "comment" : "Error when response parsing fails"
+    },
+    "Unable to process the selected image" : {
+      "comment" : "Error when image data is invalid"
+    },
     "Unable to reach Nightscout. Check your Nightscout URL and try again." : {},
     "Unable to save the backfilled glucose readings. Try again." : {},
     "Unavailable in current catalog · %@" : {},

@@ -126,7 +126,7 @@ struct GlucoseTabletSimulationSection: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             HStack(spacing: 0) {
-                previewValue("Current", glucose(at: now).formatted(for: units))
+                previewValue(String(localized: "Current"), glucose(at: now).formatted(for: units))
 
                 Image(systemName: "arrow.right")
                     .foregroundStyle(.secondary)

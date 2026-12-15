@@ -132,7 +132,11 @@ private final class FoodCameraViewController: UIViewController, AVCapturePhotoCa
         button.layer.cornerRadius = 38
         button.layer.borderWidth = 6
         button.layer.borderColor = UIColor.black.withAlphaComponent(0.75).cgColor
-        button.accessibilityLabel = NSLocalizedString("Take Photo", comment: "Camera shutter accessibility label")
+        button.accessibilityLabel = NSLocalizedString(
+            "Take Photo",
+            tableName: "Fork",
+            comment: "Camera shutter accessibility label"
+        )
         button.accessibilityIdentifier = "food-camera-shutter"
         button.addTarget(self, action: #selector(capturePhoto), for: .touchUpInside)
         return button
@@ -147,7 +151,7 @@ private final class FoodCameraViewController: UIViewController, AVCapturePhotoCa
 
     private lazy var flipButton = makeControlButton(
         systemName: "arrow.triangle.2.circlepath.camera",
-        accessibilityLabel: NSLocalizedString("Switch Camera", comment: "Switch camera accessibility label"),
+        accessibilityLabel: NSLocalizedString("Switch Camera", tableName: "Fork", comment: "Switch camera accessibility label"),
         identifier: "food-camera-flip",
         action: #selector(flipCamera)
     )
@@ -505,9 +509,9 @@ private final class FoodCameraViewController: UIViewController, AVCapturePhotoCa
 
     private func showCameraUnavailable() {
         let alert = UIAlertController(
-            title: NSLocalizedString("Camera Unavailable", comment: "Camera unavailable alert title"),
+            title: NSLocalizedString("Camera Unavailable", tableName: "Fork", comment: "Camera unavailable alert title"),
             message: NSLocalizedString(
-                "Allow camera access in Settings, then try again.",
+                "Allow camera access in Settings, then try again.", tableName: "Fork",
                 comment: "Camera unavailable alert message"
             ),
             preferredStyle: .alert
