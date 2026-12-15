@@ -87,7 +87,9 @@ import Testing
                 for match in call.matches(in: text, range: range) {
                     let key = String(text[Range(match.range(at: 1), in: text)!])
                     let rest = String(text[Range(match.range(at: 2), in: text)!])
-                    guard !rest.contains("tableName:"), !upstreamKeys.contains(key) else { continue }
+                    // Only "Fork" counts: nil, "" and "Localizable" all select upstream's table.
+                    let namesForkTable = rest.range(of: #"tableName\s*:\s*"Fork""#, options: .regularExpression) != nil
+                    guard !namesForkTable, !upstreamKeys.contains(key) else { continue }
                     let line = text[..<Range(match.range, in: text)!.lowerBound].filter { $0 == "\n" }.count + 1
                     offenders.append("\(file):\(line): \"\(key)\"")
                 }
