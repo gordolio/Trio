@@ -61,8 +61,16 @@ import Testing
     }
 
     @Test("New fork strings use the Fork table, not upstream's Localizable table") func forkStringsUseForkTable() throws {
-        let entries = try Self.localizableEntries()
+        let (entries, outdated) = try Self.localizableEntries()
         try #require(!entries.isEmpty, "Found no Localizable strings in the build's .stringsdata files")
+        #expect(
+            outdated.isEmpty,
+            """
+            These files were edited after the build, so their strings weren't checked. \
+            Build and run the tests again.
+            \(outdated.sorted().joined(separator: "\n"))
+            """
+        )
         let upstreamKeys = try Self.upstreamCatalogKeys()
 
         let offenders = entries.filter { entry in
@@ -88,7 +96,10 @@ import Testing
     /// Localizable.xcstrings, so read the source for them.
     @Test("New fork NSLocalizedString calls name the Fork table") func forkNSLocalizedStringsUseForkTable() throws {
         let upstreamKeys = try Self.upstreamCatalogKeys()
-        let call = try NSRegularExpression(pattern: #"NSLocalizedString\(\s*"((?:[^"\\]|\\.)*)"\s*,([^)]*)"#)
+        // Group 1: a plain key; groups 2–3: the hashes and text of a raw #"…"# key; group 4: the other arguments.
+        let call = try NSRegularExpression(
+            pattern: #"NSLocalizedString\(\s*(?:"((?:[^"\\]|\\.)*)"|(#+)"(.*?)"\2)\s*,([^)]*)"#
+        )
         let fm = FileManager.default
 
         var offenders: [String] = []
@@ -101,10 +112,11 @@ import Testing
                 let file = String(url.path.dropFirst(Self.repoRoot.path.count + 1))
                 let range = NSRange(text.startIndex..., in: text)
                 for match in call.matches(in: text, range: range) {
-                    let key = Self.decoded(String(text[Range(match.range(at: 1), in: text)!]))
-                    let rest = String(text[Range(match.range(at: 2), in: text)!])
+                    let group = { (index: Int) in Range(match.range(at: index), in: text).map { String(text[$0]) } }
+                    let key = group(1).map(Self.decoded) ?? group(3) ?? ""
+                    let rest = group(4) ?? ""
                     // Only "Fork" counts: nil, "" and "Localizable" all select upstream's table.
-                    let namesForkTable = rest.range(of: #"tableName\s*:\s*"Fork""#, options: .regularExpression) != nil
+                    let namesForkTable = rest.range(of: #"tableName\s*:[\s(]*#*"Fork""#, options: .regularExpression) != nil
                     guard !namesForkTable, !upstreamKeys.contains(key) else { continue }
                     let line = text[..<Range(match.range, in: text)!.lowerBound].filter { $0 == "\n" }.count + 1
                     offenders.append("\(file):\(line): \"\(key)\"")
@@ -225,65 +237,91 @@ import Testing
         })
     }
 
-    /// Every string the build put in the Localizable table, from the app's own targets.
-    static func localizableEntries() throws -> Set<Entry> {
-        let intermediates = try buildDirectory().appendingPathComponent("Intermediates.noindex/Trio.build")
+    /// Every string the build put in the Localizable table, from the app's own targets, and the source files edited
+    /// after the build finished, whose strings therefore can't be checked.
+    static func localizableEntries() throws -> (entries: Set<Entry>, outdated: Set<String>) {
+        let products = try productsDirectory()
+        let build = products.deletingLastPathComponent().deletingLastPathComponent()
+        let intermediates = build.appendingPathComponent("Intermediates.noindex/Trio.build")
         let fm = FileManager.default
-        let configs = try fm.contentsOfDirectory(atPath: intermediates.path)
         let root = repoRoot.path + "/"
 
-        var entries = Set<Entry>()
-        for config in configs {
+        // The compiler leaves a .stringsdata file alone when its content doesn't change, so its date says nothing
+        // about freshness. Per target and source file, read only the newest copy: older ones are other
+        // architectures or configurations from earlier builds.
+        var newest: [String: (url: URL, date: Date, source: String)] = [:]
+        for config in try fm.contentsOfDirectory(atPath: intermediates.path) {
             for target in targets {
                 let dir = intermediates.appendingPathComponent("\(config)/\(target).build")
                 guard let walker = fm.enumerator(at: dir, includingPropertiesForKeys: nil) else { continue }
                 for case let url as URL in walker where url.pathExtension == "stringsdata" {
                     guard let data = try? JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any],
                           let source = data["source"] as? String, source.hasPrefix(root),
-                          !isStale(url, source: source),
-                          let tables = data["tables"] as? [String: [[String: Any]]]
+                          fm.fileExists(atPath: source), // a deleted file's data is left over
+                          let date = modificationDate(url)
                     else { continue }
-                    for item in tables["Localizable"] ?? [] {
-                        guard let key = item["key"] as? String else { continue }
-                        let location = item["location"] as? [String: Any]
-                        entries.insert(Entry(
-                            file: String(source.dropFirst(root.count)),
-                            line: location?["startingLine"] as? Int ?? 0,
-                            key: key
-                        ))
-                    }
+                    let id = target + "|" + source
+                    if newest[id].map({ date > $0.date }) ?? true { newest[id] = (url, date, source) }
                 }
             }
         }
-        return entries
+
+        let finished = try buildFinished(products)
+        var entries = Set<Entry>()
+        var outdated = Set<String>()
+        for (url, _, source) in newest.values {
+            let file = String(source.dropFirst(root.count))
+            if let edited = modificationDate(URL(fileURLWithPath: source)), edited > finished { outdated.insert(file) }
+            guard let data = try? JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any],
+                  let tables = data["tables"] as? [String: [[String: Any]]]
+            else { continue }
+            for item in tables["Localizable"] ?? [] {
+                guard let key = item["key"] as? String else { continue }
+                let location = item["location"] as? [String: Any]
+                entries.insert(Entry(file: file, line: location?["startingLine"] as? Int ?? 0, key: key))
+            }
+        }
+        return (entries, outdated)
+    }
+
+    /// When the build finished: the newest executable in the app bundle (the app, its extensions, the watch app and
+    /// the test bundle are all linked into it). swiftformat's edits during the build land before this.
+    static func buildFinished(_ products: URL) throws -> Date {
+        let app = products.appendingPathComponent("Trio.app")
+        let fm = FileManager.default
+        var latest = Date.distantPast
+        let walker = try #require(fm.enumerator(at: app, includingPropertiesForKeys: nil), "Can't read \(app.path)")
+        for case let url as URL in walker where fm.isExecutableFile(atPath: url.path) {
+            var isDirectory: ObjCBool = false
+            guard fm.fileExists(atPath: url.path, isDirectory: &isDirectory), !isDirectory.boolValue,
+                  let date = modificationDate(url) else { continue }
+            latest = max(latest, date)
+        }
+        try #require(latest > .distantPast, "No executables in \(app.path)")
+        return latest
+    }
+
+    static func modificationDate(_ url: URL) -> Date? {
+        (try? FileManager.default.attributesOfItem(atPath: url.path))?[.modificationDate] as? Date
     }
 
     struct NoBuildDirectory: Error, CustomStringConvertible {
         let description: String
     }
 
-    /// The DerivedData …/Build folder of this test run. The app under test runs from its installed copy in the
-    /// simulator, but Xcode passes the built-products folder (…/Build/Products/<config>) in the environment.
-    static func buildDirectory() throws -> URL {
+    /// This test run's built-products folder (…/Build/Products/<config>). The app under test runs from its installed
+    /// copy in the simulator, but Xcode passes the built-products folder in the environment.
+    static func productsDirectory() throws -> URL {
         let env = ProcessInfo.processInfo.environment
         for value in env.values {
             for path in value.split(separator: ":") {
-                if let range = path.range(of: "/Build/Products/") {
-                    return URL(fileURLWithPath: String(path[..<range.lowerBound]) + "/Build")
-                }
+                guard let range = path.range(of: "/Build/Products/") else { continue }
+                let config = path[range.upperBound...].split(separator: "/").first ?? ""
+                return URL(fileURLWithPath: String(path[..<range.upperBound]) + config)
             }
         }
         throw NoBuildDirectory(
             description: "No …/Build/Products/ path in the test environment. Keys: \(env.keys.sorted().joined(separator: ", "))"
         )
-    }
-
-    /// Left over from an earlier build: the source is gone or was edited after this data was written.
-    static func isStale(_ stringsdata: URL, source: String) -> Bool {
-        let fm = FileManager.default
-        guard let sourceDate = (try? fm.attributesOfItem(atPath: source))?[.modificationDate] as? Date,
-              let dataDate = (try? fm.attributesOfItem(atPath: stringsdata.path))?[.modificationDate] as? Date
-        else { return true }
-        return dataDate < sourceDate
     }
 }
