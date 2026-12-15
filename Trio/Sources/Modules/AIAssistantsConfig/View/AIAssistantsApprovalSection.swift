@@ -7,45 +7,52 @@ extension AIAssistantsConfig {
 
         var body: some View {
             Section {
-                Toggle("Allow meal requests", isOn: $state.preferences.allowsMealRequests)
+                Toggle(String(localized: "Allow meal requests", table: "Fork"), isOn: $state.preferences.allowsMealRequests)
             } header: {
-                Text("Approving requests")
+                Text("Approving requests", tableName: "Fork")
             } footer: {
                 if !state.preferences.allowsMealRequests {
-                    Text("Assistants can still read your status. Any meal they ask for is declined.")
+                    Text("Assistants can still read your status. Any meal they ask for is declined.", tableName: "Fork")
                 }
             }
             .listRowBackground(Color.chart)
 
             Section {
-                Picker("Ask on iPhone if no answer", selection: $state.preferences.phoneBackupDelay) {
+                Picker(
+                    String(localized: "Ask on iPhone if no answer", table: "Fork"),
+                    selection: $state.preferences.phoneBackupDelay
+                ) {
                     ForEach(AIAssistantsPreferences.phoneBackupDelays, id: \.self) { delay in
                         Text(Self.title(forDelay: delay)).tag(delay)
                     }
                 }
             } footer: {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("If your watch hasn't answered by then, your iPhone asks too. Without a watch, it asks right away.")
                     Text(
-                        "Swiping a request away on your watch declines it, unless it's open on your iPhone. Requests expire after 5 minutes."
+                        "If your watch hasn't answered by then, your iPhone asks too. Without a watch, it asks right away.",
+                        tableName: "Fork"
+                    )
+                    Text(
+                        "Swiping a request away on your watch declines it, unless it's open on your iPhone. Requests expire after 5 minutes.",
+                        tableName: "Fork"
                     )
                 }
             }
             .listRowBackground(Color.chart)
         }
 
-        private static func title(forDelay delay: TimeInterval) -> LocalizedStringKey {
+        private static func title(forDelay delay: TimeInterval) -> String {
             switch delay {
             case 0:
-                return "Right away"
+                return String(localized: "Right away", table: "Fork")
             case 15:
-                return "After 15 s"
+                return String(localized: "After 15 s", table: "Fork")
             case 30:
-                return "After 30 s"
+                return String(localized: "After 30 s", table: "Fork")
             case 60:
-                return "After 1 min"
+                return String(localized: "After 1 min", table: "Fork")
             default:
-                return "After \(Int(delay)) s"
+                return String(localized: "After \(Int(delay)) s", table: "Fork")
             }
         }
     }

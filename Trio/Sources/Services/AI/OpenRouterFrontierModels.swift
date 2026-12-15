@@ -6,8 +6,8 @@ enum OpenRouterFrontierOption: String, CaseIterable {
 
     var title: String {
         switch self {
-        case .openAI: String(localized: "Latest OpenAI frontier model")
-        case .anthropic: String(localized: "Latest Anthropic frontier model")
+        case .openAI: String(localized: "Latest OpenAI frontier model", table: "Fork")
+        case .anthropic: String(localized: "Latest Anthropic frontier model", table: "Fork")
         }
     }
 

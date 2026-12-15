@@ -329,7 +329,7 @@ struct AIFoodAnalysisDependencies {
                 return
             }
             provisionalFoodAnalysisError = String(
-                localized: "Initial analysis could not be completed. Continue will retry."
+                localized: "Initial analysis could not be completed. Continue will retry.", table: "Fork"
             )
             print("🍽️ [\(provider)] Immediate analysis failed: \(error.localizedDescription)")
         }
@@ -666,7 +666,7 @@ struct AIFoodAnalysisDependencies {
         if case OpenAIServiceError.insufficientCredits = error {
             return String(
                 format: String(
-                    localized: "%@ is out of credits. Please top up your account before analyzing more images.",
+                    localized: "%@ is out of credits. Please top up your account before analyzing more images.", table: "Fork",
                     comment: "Alert shown when a provider responds with an out-of-credits signal"
                 ),
                 provider.openRouterShortDisplayName
@@ -679,6 +679,7 @@ struct AIFoodAnalysisDependencies {
                 return String(
                     format: String(
                         localized: "%@ rejected the API key (status %d). Check the key configured in ConfigOverride.xcconfig.",
+                        table: "Fork",
                         comment: "Alert shown when a provider returns HTTP 401/403"
                     ),
                     provider.openRouterShortDisplayName, statusCode
@@ -686,7 +687,7 @@ struct AIFoodAnalysisDependencies {
             case 429:
                 return String(
                     format: String(
-                        localized: "%@ is currently rate-limiting requests. Please try again in a moment.",
+                        localized: "%@ is currently rate-limiting requests. Please try again in a moment.", table: "Fork",
                         comment: "Alert shown when a provider returns HTTP 429 without an insufficient_quota code"
                     ),
                     provider.openRouterShortDisplayName
@@ -1098,7 +1099,11 @@ struct AIFoodAnalysisView: View {
             if !state.isInAIMode {
                 // AI button
                 AnimatedRainbowButton(
-                    title: NSLocalizedString("Analyze Food with AI", comment: "Button label for AI-assisted food analysis"),
+                    title: NSLocalizedString(
+                        "Analyze Food with AI",
+                        tableName: "Fork",
+                        comment: "Button label for AI-assisted food analysis"
+                    ),
                     icon: "sparkles",
                     isLoading: state.isAnalyzingFood,
                     action: { showPhotoSourcePicker = true }
@@ -1146,7 +1151,7 @@ struct AIFoodAnalysisView: View {
                     if let provider = state.displayedProvider,
                        let modelID = state.perProviderAnalysisModelIDs[provider], modelID != provider
                     {
-                        Text("Nutrition label extracted by \(modelID.openRouterShortDisplayName)")
+                        Text("Nutrition label extracted by \(modelID.openRouterShortDisplayName)", tableName: "Fork")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .padding(.vertical, 8)
@@ -1200,7 +1205,7 @@ struct AIFoodAnalysisView: View {
                     if isDisplayedModelAnalyzing {
                         HStack(spacing: 6) {
                             AnimatedSparkleIcon(isAnimating: true)
-                            Text("Analyzing\u{2026}")
+                            Text("Analyzing\u{2026}", tableName: "Fork")
                                 .font(.caption)
                                 .foregroundColor(.secondary)
                         }
@@ -1225,13 +1230,13 @@ struct AIFoodAnalysisView: View {
         }
         .actionSheet(isPresented: $showPhotoSourcePicker) {
             ActionSheet(
-                title: Text("Select Photo Source"),
+                title: Text("Select Photo Source", tableName: "Fork"),
                 buttons: [
-                    .default(Text("Camera")) {
+                    .default(Text("Camera", tableName: "Fork")) {
                         photoSourceType = .camera
                         showPhotoPicker = true
                     },
-                    .default(Text("Photo Library")) {
+                    .default(Text("Photo Library", tableName: "Fork")) {
                         photoSourceType = .photoLibrary
                         showPhotoPicker = true
                     },
@@ -1288,7 +1293,7 @@ struct AIFoodAnalysisView: View {
             }
         }
         .alert(
-            Text("AI Analysis Error"),
+            Text("AI Analysis Error", tableName: "Fork"),
             isPresented: Binding(
                 get: { state.aiError != nil },
                 set: {
@@ -1313,7 +1318,7 @@ struct AIFoodAnalysisView: View {
             AnimatedSparkleIcon(isAnimating: true)
                 .scaleEffect(1.5)
 
-            Text("Analyzing\u{2026}")
+            Text("Analyzing\u{2026}", tableName: "Fork")
                 .font(.caption.bold())
                 .foregroundColor(Color(hue: 0.75, saturation: 0.6, brightness: 0.8))
         }

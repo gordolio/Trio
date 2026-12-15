@@ -476,7 +476,8 @@ extension CarbRatioCalibration {
             calibrationService.clearTest()
 
             errorMessage = String(
-                localized: "Calibration test timed out. Conditions did not stabilize within \(calibrationService.prepTimeoutMinutes) minutes."
+                localized: "Calibration test timed out. Conditions did not stabilize within \(calibrationService.prepTimeoutMinutes) minutes.",
+                table: "Fork"
             )
         }
 
@@ -511,7 +512,7 @@ extension CarbRatioCalibration {
 
             guard carbsStored else {
                 await MainActor.run {
-                    errorMessage = String(localized: "Failed to log carbs. Please try again.")
+                    errorMessage = String(localized: "Failed to log carbs. Please try again.", table: "Fork")
                 }
                 return
             }
@@ -535,7 +536,10 @@ extension CarbRatioCalibration {
 
                     currentStep = .observation
                 } else {
-                    errorMessage = String(localized: "Failed to deliver bolus. Please try again or cancel the test.")
+                    errorMessage = String(
+                        localized: "Failed to deliver bolus. Please try again or cancel the test.",
+                        table: "Fork"
+                    )
                 }
             }
         }

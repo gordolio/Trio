@@ -13,26 +13,26 @@ enum CarbRatioCalibration {
 
         var title: String {
             switch self {
-            case .preflight: return String(localized: "Check")
-            case .prep: return String(localized: "Prep")
-            case .test: return String(localized: "Test")
+            case .preflight: return String(localized: "Check", table: "Fork")
+            case .prep: return String(localized: "Prep", table: "Fork")
+            case .test: return String(localized: "Test", table: "Fork")
             case .observation: return String(localized: "Watch")
-            case .results: return String(localized: "Result")
+            case .results: return String(localized: "Result", table: "Fork")
             }
         }
 
         var description: String {
             switch self {
             case .preflight:
-                return String(localized: "Checking if conditions are right for calibration")
+                return String(localized: "Checking if conditions are right for calibration", table: "Fork")
             case .prep:
-                return String(localized: "Preparing for the test")
+                return String(localized: "Preparing for the test", table: "Fork")
             case .test:
-                return String(localized: "Take glucose tablets and deliver bolus")
+                return String(localized: "Take glucose tablets and deliver bolus", table: "Fork")
             case .observation:
-                return String(localized: "Monitoring glucose response")
+                return String(localized: "Monitoring glucose response", table: "Fork")
             case .results:
-                return String(localized: "Review your results")
+                return String(localized: "Review your results", table: "Fork")
             }
         }
 
@@ -64,11 +64,11 @@ enum CarbRatioCalibration {
         var title: String {
             switch self {
             case let .currentSlotOnly(timeRange):
-                return String(localized: "Current time slot only (\(timeRange))")
+                return String(localized: "Current time slot only (\(timeRange))", table: "Fork")
             case .allSlots:
-                return String(localized: "All time slots (adjust proportionally)")
+                return String(localized: "All time slots (adjust proportionally)", table: "Fork")
             case .selectSlots:
-                return String(localized: "Select specific slots...")
+                return String(localized: "Select specific slots...", table: "Fork")
             }
         }
     }

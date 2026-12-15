@@ -45,16 +45,17 @@ extension AIAssistantsConfig {
             .listSectionSpacing(sectionSpacing)
             .scrollContentBackground(.hidden)
             .background(appState.trioBackgroundColor(for: colorScheme))
-            .navigationTitle("AI Assistants")
+            .navigationTitle(String(localized: "AI Assistants", table: "Fork"))
             .navigationBarTitleDisplayMode(.inline)
             .copiedToast(message: state.copiedMessage, trigger: state.copyCount)
         }
 
         private var unconfiguredSection: some View {
             Section {
-                Text("This build isn't set up for AI Assistants.")
+                Text("This build isn't set up for AI Assistants.", tableName: "Fork")
                 Text(
-                    "To turn it on, set AI_ASSISTANTS_SERVICE_HOST (a GitHub secret, or ConfigOverride.xcconfig) and build Trio again."
+                    "To turn it on, set AI_ASSISTANTS_SERVICE_HOST (a GitHub secret, or ConfigOverride.xcconfig) and build Trio again.",
+                    tableName: "Fork"
                 )
                 .font(.footnote)
                 .foregroundStyle(.secondary)
@@ -64,11 +65,11 @@ extension AIAssistantsConfig {
 
         private var signInSection: some View {
             Section(
-                header: Text("Account"),
-                footer: Text("Use the same Apple ID when an assistant asks you to sign in.")
+                header: Text("Account", tableName: "Fork"),
+                footer: Text("Use the same Apple ID when an assistant asks you to sign in.", tableName: "Fork")
             ) {
                 if case .signedOut = state.linkState {
-                    Text("You've been signed out. Sign in again to keep sharing.")
+                    Text("You've been signed out. Sign in again to keep sharing.", tableName: "Fork")
                 }
                 SignInWithAppleButton(.signIn, onRequest: state.prepare) { result in
                     Task { await state.complete(result) }
@@ -79,7 +80,7 @@ extension AIAssistantsConfig {
                 .opacity(state.isSigningIn ? 0.5 : 1)
 
                 if state.isSigningIn {
-                    ProgressView("Signing in…")
+                    ProgressView(String(localized: "Signing in…", table: "Fork"))
                 }
                 if let errorMessage = state.errorMessage {
                     Text(errorMessage).foregroundStyle(.red)
@@ -91,25 +92,26 @@ extension AIAssistantsConfig {
         private var signOutSection: some View {
             Section {
                 if state.isSigningOut {
-                    ProgressView("Signing out…")
+                    ProgressView(String(localized: "Signing out…", table: "Fork"))
                         .frame(maxWidth: .infinity)
                 }
-                Button("Sign Out", role: .destructive) {
+                Button(String(localized: "Sign Out", table: "Fork"), role: .destructive) {
                     showingSignOutConfirmation = true
                 }
                 .frame(maxWidth: .infinity)
                 .disabled(state.isSigningOut)
                 .confirmationDialog(
-                    "Sign out of AI Assistants?",
+                    String(localized: "Sign out of AI Assistants?", table: "Fork"),
                     isPresented: $showingSignOutConfirmation,
                     titleVisibility: .visible
                 ) {
-                    Button("Sign Out", role: .destructive) {
+                    Button(String(localized: "Sign Out", table: "Fork"), role: .destructive) {
                         Task { await state.signOut() }
                     }
                 } message: {
                     Text(
-                        "Trio stops sharing, and the status your assistants can see is deleted. You can sign in again anytime."
+                        "Trio stops sharing, and the status your assistants can see is deleted. You can sign in again anytime.",
+                        tableName: "Fork"
                     )
                 }
             }

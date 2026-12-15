@@ -481,10 +481,10 @@ enum BasalTestEvaluator {
     /// Names the part of the day a test started in.
     static func timeBlock(for date: Date, calendar: Calendar = .current) -> String {
         switch calendar.component(.hour, from: date) {
-        case 6 ..< 11: return String(localized: "Morning")
-        case 11 ..< 17: return String(localized: "Afternoon")
-        case 17 ..< 22: return String(localized: "Evening")
-        default: return String(localized: "Overnight")
+        case 6 ..< 11: return String(localized: "Morning", table: "Fork")
+        case 11 ..< 17: return String(localized: "Afternoon", table: "Fork")
+        case 17 ..< 22: return String(localized: "Evening", table: "Fork")
+        default: return String(localized: "Overnight", table: "Fork")
         }
     }
 
@@ -537,14 +537,14 @@ enum BasalTestEvaluator {
     /// Trio did and not that glucose fell.
     static func summary(for outcome: BasalTestOutcome, reason: BasalTestEndReason) -> String {
         switch outcome {
-        case .steady: return String(localized: "Glucose stayed steady")
-        case .rising: return String(localized: "Glucose rose")
+        case .steady: return String(localized: "Glucose stayed steady", table: "Fork")
+        case .rising: return String(localized: "Glucose rose", table: "Fork")
         case .falling:
             return reason == .low
-                ? String(localized: "Trio suspended insulin for a low")
-                : String(localized: "Glucose fell")
-        case .inconclusive: return String(localized: "Ended too soon to tell")
-        case .invalid: return String(localized: "Fast was interrupted")
+                ? String(localized: "Trio suspended insulin for a low", table: "Fork")
+                : String(localized: "Glucose fell", table: "Fork")
+        case .inconclusive: return String(localized: "Ended too soon to tell", table: "Fork")
+        case .invalid: return String(localized: "Fast was interrupted", table: "Fork")
         }
     }
 
@@ -587,16 +587,16 @@ enum BasalTestEvaluator {
         since start: Date,
         until end: Date
     ) -> [(name: String, read: () async throws -> String?)] {
-        let dosed = String(localized: "Trio dosed during the fast, so Basal Testing wasn't on the whole time.")
+        let dosed = String(localized: "Trio dosed during the fast, so Basal Testing wasn't on the whole time.", table: "Fork")
         return [
             (name: "carbs", read: {
-                try await hasCarbs() ? String(localized: "Carbs were logged during the fast.") : nil
+                try await hasCarbs() ? String(localized: "Carbs were logged during the fast.", table: "Fork") : nil
             }),
             (name: "pump events", read: {
                 try await pumpInterruptions().isEmpty ? nil : pumpInterruptedNote
             }),
             (name: "manual boluses", read: {
-                try await hasManualBolus() ? String(localized: "A bolus was given during the fast.") : nil
+                try await hasManualBolus() ? String(localized: "A bolus was given during the fast.", table: "Fork") : nil
             }),
             (name: "Trio's SMBs", read: {
                 dosedDuringFast(smbs: try await smbs(), temps: [], since: start, until: end) ? dosed : nil
@@ -614,21 +614,22 @@ enum BasalTestEvaluator {
         case let .low(suspendedAt):
             return (.low, suspendedAt, nil)
         case let .carbsLogged(endedAt):
-            return (.interrupted, endedAt, String(localized: "Carbs were logged during the fast."))
+            return (.interrupted, endedAt, String(localized: "Carbs were logged during the fast.", table: "Fork"))
         case let .bolusGiven(endedAt):
-            return (.interrupted, endedAt, String(localized: "A bolus was given during the fast."))
+            return (.interrupted, endedAt, String(localized: "A bolus was given during the fast.", table: "Fork"))
         case .completed:
             return (.completed, nil, nil)
         case .completedUnchecked:
             return (.unchecked, nil, nil)
         case let .modeChanged(changedAt):
-            return (.interrupted, changedAt, String(localized: "The dosing mode changed during the fast."))
+            return (.interrupted, changedAt, String(localized: "The dosing mode changed during the fast.", table: "Fork"))
         case let .modeChangedRestored(changedAt):
             return (
                 .interrupted,
                 changedAt,
                 String(
-                    localized: "The dosing mode changed during the fast, so it has no result. Your usual dosing mode is back."
+                    localized: "The dosing mode changed during the fast, so it has no result. Your usual dosing mode is back.",
+                    table: "Fork"
                 )
             )
         case let .unexplainedSuspend(stoppedAt):
@@ -643,7 +644,7 @@ enum BasalTestEvaluator {
     /// What the screen says when basal was stopped inside the fast and it can't be told that was Trio's suspend for a
     /// low.
     static var basalStoppedNote: String {
-        String(localized: "Basal was stopped during the fast, and Trio can't tell whether it was for a low.")
+        String(localized: "Basal was stopped during the fast, and Trio can't tell whether it was for a low.", table: "Fork")
     }
 
     /// What the screen says when the pump was suspended, gave an alarm, or had its site or reservoir changed during the
@@ -654,7 +655,7 @@ enum BasalTestEvaluator {
 
     /// What the screen says when the service ended the fast because carbs couldn't be read.
     static var carbsUnreadableNote: String {
-        String(localized: "Trio couldn't read your carbs to check the fast, so it brought your usual dosing back.")
+        String(localized: "Trio couldn't read your carbs to check the fast, so it brought your usual dosing back.", table: "Fork")
     }
 
     /// The note a finished fast keeps and its notice says, worded from the mode in force once it ended: one that says
@@ -670,7 +671,8 @@ enum BasalTestEvaluator {
     /// What the Result says when a record read to check the fast couldn't be read.
     static var unreadNote: String {
         String(
-            localized: "Trio couldn't read all its records of carbs, boluses and its own dosing, so it can't tell whether something interrupted this fast."
+            localized: "Trio couldn't read all its records of carbs, boluses and its own dosing, so it can't tell whether something interrupted this fast.",
+            table: "Fork"
         )
     }
 
@@ -709,24 +711,33 @@ enum BasalTestEvaluator {
         let elapsed = (test.endedAt ?? test.plannedEnd).timeIntervalSince(test.startedAt)
         // "None recorded" only when none were: with some, too few, too old or with a gap at the end gave no mean.
         let noReadings = test.readings.isEmpty
-            ? String(localized: "No CGM readings were recorded during the fast, so there is no end glucose to compare.")
+            ? String(
+                localized: "No CGM readings were recorded during the fast, so there is no end glucose to compare.",
+                table: "Fork"
+            )
             : String(
-                localized: "Trio didn't have 3 CGM readings close together at the end of the fast, so there is no end glucose to compare."
+                localized: "Trio didn't have 3 CGM readings close together at the end of the fast, so there is no end glucose to compare.",
+                table: "Fork"
             )
         // With readings but no ISF or basal, so there is no rate or share to work out.
         let noWorking = String(
-            localized: "Trio couldn't read your ISF or basal schedule for these hours, so there is no working to show."
+            localized: "Trio couldn't read your ISF or basal schedule for these hours, so there is no working to show.",
+            table: "Fork"
         )
         let missingInputs = test.endGlucose != nil && (evaluation?.ratePerHour == nil || evaluation?.share == nil)
         // A low has no working on purpose: its own card says when Trio suspended.
         let missingWorking = missingInputs && test.endReason != .low
         switch outcome {
         case .steady:
-            return [String(localized: "Glucose moved less than the smallest basal change in Trio docs would explain.")]
+            return [String(
+                localized: "Glucose moved less than the smallest basal change in Trio docs would explain.",
+                table: "Fork"
+            )]
         case .rising:
-            return [String(localized: "A higher basal number gives more insulin.")] + (missingWorking ? [noWorking] : [])
+            return [String(localized: "A higher basal number gives more insulin.", table: "Fork")] +
+                (missingWorking ? [noWorking] : [])
         case .falling:
-            return [String(localized: "A lower basal number gives less insulin.")]
+            return [String(localized: "A lower basal number gives less insulin.", table: "Fork")]
                 + (test.endGlucose == nil ? [noReadings] : missingWorking ? [noWorking] : [])
         case .inconclusive:
             if test.interferenceUnread == true {
@@ -734,7 +745,10 @@ enum BasalTestEvaluator {
             }
             if test.endReason == .unchecked {
                 return [
-                    String(localized: "Trio couldn't read the pump history to check for a low, so it can't judge this fast.")
+                    String(
+                        localized: "Trio couldn't read the pump history to check for a low, so it can't judge this fast.",
+                        table: "Fork"
+                    )
                 ] + (test.endGlucose == nil ? [noReadings] : [])
             }
             if test.endGlucose == nil {
@@ -743,19 +757,24 @@ enum BasalTestEvaluator {
             guard elapsed < BasalTest.Config.docsShortestFast else {
                 return [
                     String(
-                        localized: "Trio couldn't read your ISF or basal schedule for these hours, so it can't tell what your basal did."
+                        localized: "Trio couldn't read your ISF or basal schedule for these hours, so it can't tell what your basal did.",
+                        table: "Fork"
                     )
                 ]
             }
             return [
                 String(
-                    localized: "The docs say to fast 4–6 hours, and this one ended after \(SettingsTestFormat.duration(elapsed)). That's too soon to trust."
+                    localized: "The docs say to fast 4–6 hours, and this one ended after \(SettingsTestFormat.duration(elapsed)). That's too soon to trust.",
+                    table: "Fork"
                 )
             ] + (missingInputs ? [noWorking] : [])
         case .invalid:
             return [
                 test.interference
-                    ?? String(localized: "Something changed during the fast, so the result can't be trusted. Try again.")
+                    ?? String(
+                        localized: "Something changed during the fast, so the result can't be trusted. Try again.",
+                        table: "Fork"
+                    )
             ]
         }
     }

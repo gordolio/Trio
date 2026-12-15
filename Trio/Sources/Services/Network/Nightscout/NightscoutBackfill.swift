@@ -98,20 +98,23 @@ final class NightscoutBackfill: ObservableObject {
         isRunning = true
         feedback = nil
         defer { isRunning = false }
-        UIAccessibility.post(notification: .announcement, argument: String(localized: "Backfilling glucose from Nightscout."))
+        UIAccessibility.post(
+            notification: .announcement,
+            argument: String(localized: "Backfilling glucose from Nightscout.", table: "Fork")
+        )
 
         do {
             let count = try await operation()
             feedback = Feedback(
-                title: count == 0 ? String(localized: "No new readings found") :
-                    count == 1 ? String(localized: "1 glucose reading added") :
-                    String(localized: "\(count) glucose readings added"),
-                detail: String(localized: "Backfill from Nightscout completed."),
+                title: count == 0 ? String(localized: "No new readings found", table: "Fork") :
+                    count == 1 ? String(localized: "1 glucose reading added", table: "Fork") :
+                    String(localized: "\(count) glucose readings added", table: "Fork"),
+                detail: String(localized: "Backfill from Nightscout completed.", table: "Fork"),
                 isError: false
             )
         } catch {
             feedback = Feedback(
-                title: String(localized: "Couldn't backfill glucose"),
+                title: String(localized: "Couldn't backfill glucose", table: "Fork"),
                 detail: Self.errorMessage(error),
                 isError: true
             )
@@ -133,18 +136,20 @@ final class NightscoutBackfill: ObservableObject {
             switch error.code {
             case .networkConnectionLost,
                  .notConnectedToInternet:
-                return String(localized: "No internet connection. Check your connection and try again.")
+                return String(localized: "No internet connection. Check your connection and try again.", table: "Fork")
             case .timedOut:
-                return String(localized: "Nightscout took too long to respond. Try again.")
+                return String(localized: "Nightscout took too long to respond. Try again.", table: "Fork")
             case .cannotConnectToHost,
                  .cannotFindHost,
                  .dnsLookupFailed:
-                return String(localized: "Unable to reach Nightscout. Check your Nightscout URL and try again.")
+                return String(localized: "Unable to reach Nightscout. Check your Nightscout URL and try again.", table: "Fork")
             default: return error.localizedDescription
             }
         }
-        if error is DecodingError { return String(localized: "Nightscout returned unreadable glucose data. Try again later.") }
-        if error is CoreDataError { return String(localized: "Unable to save the backfilled glucose readings. Try again.") }
+        if error is DecodingError {
+            return String(localized: "Nightscout returned unreadable glucose data. Try again later.", table: "Fork") }
+        if error is CoreDataError {
+            return String(localized: "Unable to save the backfilled glucose readings. Try again.", table: "Fork") }
         return error.localizedDescription
     }
 }
@@ -190,14 +195,14 @@ enum NightscoutBackfillError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .notConfigured:
-            return String(localized: "Configure a Nightscout connection first.")
+            return String(localized: "Configure a Nightscout connection first.", table: "Fork")
         case .invalidResponse:
-            return String(localized: "Nightscout returned an unexpected response.")
+            return String(localized: "Nightscout returned an unexpected response.", table: "Fork")
         case .httpStatus(401),
              .httpStatus(403):
-            return String(localized: "Nightscout denied access. Check your connection credentials.")
+            return String(localized: "Nightscout denied access. Check your connection credentials.", table: "Fork")
         case let .httpStatus(status):
-            return String(localized: "Nightscout returned HTTP \(status). Try again later.")
+            return String(localized: "Nightscout returned HTTP \(status). Try again later.", table: "Fork")
         }
     }
 }

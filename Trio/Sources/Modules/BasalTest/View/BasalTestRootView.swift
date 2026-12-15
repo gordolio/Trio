@@ -9,9 +9,12 @@ extension BasalTest {
 
         var body: some View {
             WizardLayout(state: state)
-                .navigationTitle("Basal Test")
+                .navigationTitle(String(localized: "Basal Test", table: "Fork"))
                 .navigationBarTitleDisplayMode(.inline)
-                .alert("Something went wrong", isPresented: .constant(state.errorMessage != nil)) {
+                .alert(
+                    String(localized: "Something went wrong", table: "Fork"),
+                    isPresented: .constant(state.errorMessage != nil)
+                ) {
                     Button("OK") { state.errorMessage = nil }
                 } message: {
                     Text(state.errorMessage ?? "")

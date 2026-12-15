@@ -29,7 +29,7 @@ extension AIAssistantsConfig.StateModel {
 
     /// Links made before Trio kept the email have none.
     var accountTitle: String {
-        account?.email ?? String(localized: "Signed in with Apple")
+        account?.email ?? String(localized: "Signed in with Apple", table: "Fork")
     }
 
     /// The first letters of the name's first and last words, else of the email's first two parts
@@ -52,12 +52,12 @@ extension AIAssistantsConfig.StateModel {
     /// clock is behind); otherwise "Updated 5 minutes ago".
     static func updatedText(lastUpload: Date, now: Date) -> String {
         guard now.timeIntervalSince(lastUpload) >= 60 else {
-            return String(localized: "Updated just now")
+            return String(localized: "Updated just now", table: "Fork")
         }
         let formatter = RelativeDateTimeFormatter()
         formatter.unitsStyle = .full
         formatter.dateTimeStyle = .numeric
         let relative = formatter.localizedString(for: lastUpload, relativeTo: now)
-        return String(localized: "Updated \(relative)")
+        return String(localized: "Updated \(relative)", table: "Fork")
     }
 }

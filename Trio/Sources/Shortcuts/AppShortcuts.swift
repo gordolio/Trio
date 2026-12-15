@@ -90,7 +90,7 @@ struct AppShortcuts: AppShortcutsProvider {
                 "Scan food with \(.applicationName)",
                 "\(.applicationName) scan food"
             ],
-            shortTitle: "Scan Food",
+            shortTitle: LocalizedStringResource("Scan Food", table: "Fork"),
             systemImageName: "camera.fill"
         )
     }

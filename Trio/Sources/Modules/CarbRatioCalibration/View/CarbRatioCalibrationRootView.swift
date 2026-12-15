@@ -22,7 +22,7 @@ extension CarbRatioCalibration {
                     .padding()
             }
             .background(appState.trioBackgroundColor(for: colorScheme).ignoresSafeArea())
-            .navigationTitle("Carb Ratio Calibration")
+            .navigationTitle(String(localized: "Carb Ratio Calibration", table: "Fork"))
             .navigationBarTitleDisplayMode(.inline)
             .alert("Error", isPresented: .constant(state.errorMessage != nil)) {
                 Button("OK") {
@@ -32,11 +32,16 @@ extension CarbRatioCalibration {
                 Text(state.errorMessage ?? "")
             }
             .confirmationDialog(
-                "Deliver Bolus",
+                String(localized: "Deliver Bolus", table: "Fork"),
                 isPresented: $state.showStartTestConfirmation,
                 titleVisibility: .visible
             ) {
-                Button("Deliver \(state.calculatedBolus.formatted(.number.precision(.fractionLength(2))))U Bolus") {
+                Button(
+                    String(
+                        localized: "Deliver \(state.calculatedBolus.formatted(.number.precision(.fractionLength(2))))U Bolus",
+                        table: "Fork"
+                    )
+                ) {
                     Task {
                         await state.executeTestBolus()
                     }
@@ -44,7 +49,8 @@ extension CarbRatioCalibration {
                 Button("Cancel", role: .cancel) {}
             } message: {
                 Text(
-                    "This will log \(state.totalCarbs.formatted())g carbs and deliver a \(state.calculatedBolus.formatted(.number.precision(.fractionLength(2))))U bolus. The 90-minute observation will begin immediately."
+                    "This will log \(state.totalCarbs.formatted())g carbs and deliver a \(state.calculatedBolus.formatted(.number.precision(.fractionLength(2))))U bolus. The 90-minute observation will begin immediately.",
+                    tableName: "Fork"
                 )
             }
             .onAppear {
@@ -76,5 +82,5 @@ extension CarbRatioCalibration {
 // MARK: - Preview
 
 #Preview {
-    Text("Carb Ratio Calibration")
+    Text("Carb Ratio Calibration", tableName: "Fork")
 }

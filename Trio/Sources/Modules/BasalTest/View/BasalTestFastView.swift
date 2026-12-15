@@ -13,7 +13,7 @@ extension BasalTest {
                     rulesCard
                     glucoseCard
                 } footer: {
-                    Button("Stop Test") { state.showStopOptions = true }
+                    Button(String(localized: "Stop Test", table: "Fork")) { state.showStopOptions = true }
                         .buttonStyle(.testSecondary)
                         // Off while the fast ends.
                         .disabled(state.isEnding)
@@ -22,12 +22,16 @@ extension BasalTest {
             .onReceive(Timer.publish(every: 30, on: .main, in: .common).autoconnect()) { _ in
                 Task { await state.checkRunningTest() }
             }
-            .confirmationDialog("Stop the test?", isPresented: $state.showStopOptions, titleVisibility: .visible) {
-                Button("End Now and See Result") { Task { await state.endEarly() } }
-                Button("Discard Test", role: .destructive) { state.discard() }
-                Button("Keep Going", role: .cancel) {}
+            .confirmationDialog(
+                String(localized: "Stop the test?", table: "Fork"),
+                isPresented: $state.showStopOptions,
+                titleVisibility: .visible
+            ) {
+                Button(String(localized: "End Now and See Result", table: "Fork")) { Task { await state.endEarly() } }
+                Button(String(localized: "Discard Test", table: "Fork"), role: .destructive) { state.discard() }
+                Button(String(localized: "Keep Going", table: "Fork"), role: .cancel) {}
             } message: {
-                Text("Your usual dosing mode comes back either way.")
+                Text("Your usual dosing mode comes back either way.", tableName: "Fork")
             }
         }
 
@@ -42,13 +46,13 @@ extension BasalTest {
             let minutesLeft = (remaining / 60).rounded(.up)
             return SettingsTestCard {
                 VStack(spacing: 10) {
-                    Text("\(SettingsTestFormat.duration(minutesLeft * 60)) left")
+                    Text("\(SettingsTestFormat.duration(minutesLeft * 60)) left", tableName: "Fork")
                         .font(.system(.largeTitle, design: .rounded, weight: .bold))
                         .monospacedDigit()
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                     SettingsTestProgressBar(progress: 1 - remaining / max(1, total))
-                    Text("Ends at \(end.formatted(date: .omitted, time: .shortened))")
+                    Text("Ends at \(end.formatted(date: .omitted, time: .shortened))", tableName: "Fork")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
@@ -65,7 +69,7 @@ extension BasalTest {
                         SettingsTestMetric(title: String(localized: "Start"), value: state.format(test.startGlucose)),
                         SettingsTestMetric(title: String(localized: "Now"), value: now.map(state.format) ?? "--"),
                         SettingsTestMetric(
-                            title: String(localized: "Change"),
+                            title: String(localized: "Change", table: "Fork"),
                             value: now.map { state.formatChange($0 - test.startGlucose) } ?? "--"
                         )
                     ])
@@ -79,7 +83,8 @@ extension BasalTest {
                     // Only with an ISF and a basal to work the band out from.
                     if state.steadyBand != nil {
                         Text(
-                            "Inside the green band, the change is smaller than the smallest basal change in Trio docs (\(state.stepPercent)%)."
+                            "Inside the green band, the change is smaller than the smallest basal change in Trio docs (\(state.stepPercent)%).",
+                            tableName: "Fork"
                         )
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -88,7 +93,10 @@ extension BasalTest {
 
                     if state.readingIsStale {
                         Label(
-                            "No recent glucose readings. Trio can't watch for lows without them.",
+                            String(
+                                localized: "No recent glucose readings. Trio can't watch for lows without them.",
+                                table: "Fork"
+                            ),
                             systemImage: "exclamationmark.triangle.fill"
                         )
                         .font(.footnote)
@@ -101,16 +109,22 @@ extension BasalTest {
         /// The low comes first: it is the one thing to act on during a fast. Red is kept for it, and the rules use
         /// neutral glyphs, so none of them looks like a failed check.
         private var rulesCard: some View {
-            SettingsTestCard(title: String(localized: "During the fast")) {
+            SettingsTestCard(title: String(localized: "During the fast", table: "Fork")) {
                 rule(
                     Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.red),
-                    "Feeling low? Treat it as usual and log the carbs. That stops the test.",
+                    String(localized: "Feeling low? Treat it as usual and log the carbs. That stops the test.", table: "Fork"),
                     emphasized: true
                 )
-                rule(nosign, "Don't eat. Anything you log stops the test.")
-                rule(nosign, "Don't give a bolus.")
-                rule(dot, "Quiet activity only; skip hard exercise.")
-                rule(dot, "You can leave this screen. Trio still ends the test for a low or for carbs you log.")
+                rule(nosign, String(localized: "Don't eat. Anything you log stops the test.", table: "Fork"))
+                rule(nosign, String(localized: "Don't give a bolus.", table: "Fork"))
+                rule(dot, String(localized: "Quiet activity only; skip hard exercise.", table: "Fork"))
+                rule(
+                    dot,
+                    String(
+                        localized: "You can leave this screen. Trio still ends the test for a low or for carbs you log.",
+                        table: "Fork"
+                    )
+                )
             }
         }
 
@@ -122,7 +136,7 @@ extension BasalTest {
             Text(verbatim: "•").foregroundStyle(.secondary)
         }
 
-        private func rule(_ icon: some View, _ text: LocalizedStringKey, emphasized: Bool = false) -> some View {
+        private func rule(_ icon: some View, _ text: String, emphasized: Bool = false) -> some View {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 icon
                     .frame(minWidth: 22)

@@ -33,7 +33,7 @@ extension AIAssistantsConfig {
                         Button {
                             state.copyConnectorURL()
                         } label: {
-                            Label("Copy connector URL", systemImage: "doc.on.doc")
+                            Label(String(localized: "Copy connector URL", table: "Fork"), systemImage: "doc.on.doc")
                                 .labelStyle(.titleAndIcon)
                                 .frame(maxWidth: .infinity)
                         }
@@ -53,7 +53,7 @@ extension AIAssistantsConfig {
             .listSectionSpacing(sectionSpacing)
             .scrollContentBackground(.hidden)
             .background(appState.trioBackgroundColor(for: colorScheme))
-            .navigationTitle(Text("Connect \(assistant.name)"))
+            .navigationTitle(Text("Connect \(assistant.name)", tableName: "Fork"))
             .navigationBarTitleDisplayMode(.large)
             .copiedToast(message: state.copiedMessage, trigger: state.copyCount)
         }

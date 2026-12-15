@@ -11,9 +11,9 @@ enum NutrientDisplayMode: CaseIterable {
 
     var label: String {
         switch self {
-        case .carbs: return String(localized: "carbs", comment: "Nutrient label for carbohydrates")
-        case .fat: return String(localized: "fat", comment: "Nutrient label for fat")
-        case .protein: return String(localized: "protein", comment: "Nutrient label for protein")
+        case .carbs: return String(localized: "carbs", table: "Fork", comment: "Nutrient label for carbohydrates")
+        case .fat: return String(localized: "fat", table: "Fork", comment: "Nutrient label for fat")
+        case .protein: return String(localized: "protein", table: "Fork", comment: "Nutrient label for protein")
         }
     }
 
@@ -150,7 +150,11 @@ struct FoodItemsSelectionView: View {
             if isLoading {
                 HStack(spacing: 8) {
                     AnimatedSparkleIcon(isAnimating: true)
-                    Text("Analyzing\u{2026}", comment: "Placeholder shown while the selected AI provider is being queried")
+                    Text(
+                        "Analyzing\u{2026}",
+                        tableName: "Fork",
+                        comment: "Placeholder shown while the selected AI provider is being queried"
+                    )
                 }
             } else if let error {
                 Text(error).multilineTextAlignment(.center)
@@ -159,7 +163,7 @@ struct FoodItemsSelectionView: View {
                 }
             } else {
                 Text(
-                    "No results from this provider.",
+                    "No results from this provider.", tableName: "Fork",
                     comment: "Placeholder when the selected AI provider tab failed and returned no results"
                 )
                 .font(.body)
@@ -466,7 +470,7 @@ struct FoodItemsSelectionView: View {
             HStack(spacing: 6) {
                 Image(systemName: "bubble.left.and.bubble.right")
                     .font(.system(size: 14))
-                Text("Refine with AI", comment: "Button to open AI chat for refining food analysis")
+                Text("Refine with AI", tableName: "Fork", comment: "Button to open AI chat for refining food analysis")
                     .font(.subheadline)
             }
             .foregroundColor(.accentColor)

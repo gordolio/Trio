@@ -8,7 +8,7 @@ extension ISFTest {
 
         /// Until the CGM has a reading recent enough to work the tablets or the dose out from.
         static var recentReading: WaitingRow {
-            WaitingRow(text: String(localized: "Waiting for a recent CGM reading"))
+            WaitingRow(text: String(localized: "Waiting for a recent CGM reading", table: "Fork"))
         }
 
         var body: some View {
@@ -39,7 +39,7 @@ extension ISFTest {
                     if let arrow = state.trendArrow {
                         Text(verbatim: arrow)
                             .font(.title2)
-                            .accessibilityLabel(Text("Trend \(arrow)"))
+                            .accessibilityLabel(Text("Trend \(arrow)", tableName: "Fork"))
                     }
                     Spacer(minLength: 0)
                 }

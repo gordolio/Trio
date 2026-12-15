@@ -59,19 +59,19 @@ enum CalibrationPhase: String, JSON, CaseIterable, Equatable {
 
     var displayName: String {
         switch self {
-        case .notStarted: return String(localized: "Not Started")
-        case .preflightChecking: return String(localized: "Checking Conditions")
-        case .preflightFailed: return String(localized: "Conditions Not Met")
-        case .preflightPassed: return String(localized: "Ready to Begin")
-        case .prepping: return String(localized: "Preparing")
-        case .readyToTest: return String(localized: "Ready to Test")
-        case .awaitingTabletConfirmation: return String(localized: "Take Tablets")
-        case .bolusDelivered: return String(localized: "Bolus Delivered")
-        case .observing: return String(localized: "Observing")
-        case .resultsReady: return String(localized: "Results Ready")
-        case .completed: return String(localized: "Completed")
-        case .cancelled: return String(localized: "Cancelled")
-        case .timedOut: return String(localized: "Timed Out")
+        case .notStarted: return String(localized: "Not Started", table: "Fork")
+        case .preflightChecking: return String(localized: "Checking Conditions", table: "Fork")
+        case .preflightFailed: return String(localized: "Conditions Not Met", table: "Fork")
+        case .preflightPassed: return String(localized: "Ready to Begin", table: "Fork")
+        case .prepping: return String(localized: "Preparing", table: "Fork")
+        case .readyToTest: return String(localized: "Ready to Test", table: "Fork")
+        case .awaitingTabletConfirmation: return String(localized: "Take Tablets", table: "Fork")
+        case .bolusDelivered: return String(localized: "Bolus Delivered", table: "Fork")
+        case .observing: return String(localized: "Observing", table: "Fork")
+        case .resultsReady: return String(localized: "Results Ready", table: "Fork")
+        case .completed: return String(localized: "Completed", table: "Fork")
+        case .cancelled: return String(localized: "Cancelled", table: "Fork")
+        case .timedOut: return String(localized: "Timed Out", table: "Fork")
         }
     }
 
@@ -98,11 +98,11 @@ enum CalibrationResult: String, JSON, Equatable {
     var displayName: String {
         switch self {
         case .ratioCorrect:
-            return String(localized: "Your carb ratio is correct!")
+            return String(localized: "Your carb ratio is correct!", table: "Fork")
         case .ratioTooWeak:
-            return String(localized: "Ratio too weak (need more insulin per gram)")
+            return String(localized: "Ratio too weak (need more insulin per gram)", table: "Fork")
         case .ratioTooStrong:
-            return String(localized: "Ratio too strong (need less insulin per gram)")
+            return String(localized: "Ratio too strong (need less insulin per gram)", table: "Fork")
         }
     }
 
@@ -110,15 +110,17 @@ enum CalibrationResult: String, JSON, Equatable {
         switch self {
         case .ratioCorrect:
             return String(
-                localized: "Your blood glucose stayed within the expected range. No adjustment needed."
+                localized: "Your blood glucose stayed within the expected range. No adjustment needed.", table: "Fork"
             )
         case .ratioTooWeak:
             return String(
-                localized: "Your blood glucose rose more than expected. Consider lowering your carb ratio (g/U) to deliver more insulin per gram of carbs."
+                localized: "Your blood glucose rose more than expected. Consider lowering your carb ratio (g/U) to deliver more insulin per gram of carbs.",
+                table: "Fork"
             )
         case .ratioTooStrong:
             return String(
-                localized: "Your blood glucose dropped more than expected. Consider raising your carb ratio (g/U) to deliver less insulin per gram of carbs."
+                localized: "Your blood glucose dropped more than expected. Consider raising your carb ratio (g/U) to deliver less insulin per gram of carbs.",
+                table: "Fork"
             )
         }
     }

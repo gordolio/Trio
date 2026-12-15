@@ -158,7 +158,11 @@ struct FoodItemSelection: Equatable {
     /// Summary text for collapsed state (e.g., "Sandwich + 2 others")
     var collapsedSummary: String {
         guard let main = mainItem else {
-            return NSLocalizedString("No items selected", comment: "Text shown when no food items are selected")
+            return NSLocalizedString(
+                "No items selected",
+                tableName: "Fork",
+                comment: "Text shown when no food items are selected"
+            )
         }
 
         let emoji = main.emoji ?? ""
@@ -172,7 +176,7 @@ struct FoodItemSelection: Equatable {
             let maxNameLength = 12
             let truncatedName = name.count > maxNameLength ? String(name.prefix(maxNameLength)) + "…" : name
             let format = NSLocalizedString(
-                "%@%@ +%d",
+                "%@%@ +%d", tableName: "Fork",
                 comment: "Summary showing main food item and count of others (1: emoji, 2: item name, 3: count of other items)"
             )
             return String(format: format, emoji, truncatedName, othersCount)

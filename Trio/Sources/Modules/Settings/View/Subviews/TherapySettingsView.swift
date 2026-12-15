@@ -48,7 +48,7 @@ struct TherapySettingsView: BaseView {
             Section(
                 header: Text("Calibration"),
                 content: {
-                    Text("Settings Tests").navigationLink(to: .settingsTests, from: self)
+                    Text("Settings Tests", tableName: "Fork").navigationLink(to: .settingsTests, from: self)
                 }
             )
             .listRowBackground(Color.chart)

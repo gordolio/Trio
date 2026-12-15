@@ -82,7 +82,7 @@ struct FoodScannerOverlayView: View {
                 // Text above the scan region
                 VStack(spacing: 4) {
                     Text(NSLocalizedString(
-                        "Scan Food or Nutrition Facts",
+                        "Scan Food or Nutrition Facts", tableName: "Fork",
                         comment: "Camera overlay instruction for AI food scanning"
                     ))
                         .font(.system(size: 18, weight: .semibold, design: .rounded))
@@ -90,7 +90,7 @@ struct FoodScannerOverlayView: View {
                         .shadow(color: .black.opacity(0.7), radius: 6, x: 0, y: 2)
 
                     Text(NSLocalizedString(
-                        "Position food or label within the frame",
+                        "Position food or label within the frame", tableName: "Fork",
                         comment: "Camera overlay subtitle for AI food scanning"
                     ))
                         .font(.system(size: 13, weight: .regular, design: .rounded))

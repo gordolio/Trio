@@ -15,18 +15,24 @@ extension ISFTest {
                     rulesCard
                     glucoseCard
                 } footer: {
-                    Button("End Test") { state.showStopOptions = true }
+                    Button(String(localized: "End Test", table: "Fork")) { state.showStopOptions = true }
                         .buttonStyle(.testSecondary)
                         // Off while the test ends.
                         .disabled(state.isEnding)
                         // On the button, so where the dialog shows as a popover it points at the button.
-                        .confirmationDialog("End the test?", isPresented: $state.showStopOptions, titleVisibility: .visible) {
-                            Button("End Test", role: .destructive) { Task { await state.endEarly() } }
-                            Button("Keep Going", role: .cancel) {}
+                        .confirmationDialog(
+                            String(localized: "End the test?", table: "Fork"),
+                            isPresented: $state.showStopOptions,
+                            titleVisibility: .visible
+                        ) {
+                            Button(String(localized: "End Test", table: "Fork"), role: .destructive) {
+                                Task { await state.endEarly() } }
+                            Button(String(localized: "Keep Going", table: "Fork"), role: .cancel) {}
                         } message: {
                             // A low Trio suspended for before End Test was tapped still gives its result.
                             Text(
-                                "There will be no result unless Trio suspended for a low during the test. Your usual dosing mode comes back."
+                                "There will be no result unless Trio suspended for a low during the test. Your usual dosing mode comes back.",
+                                tableName: "Fork"
                             )
                         }
                 }
@@ -46,7 +52,7 @@ extension ISFTest {
             let minutesLeft = (remaining / 60).rounded(.up)
             return SettingsTestCard {
                 VStack(spacing: 10) {
-                    Text("\(SettingsTestFormat.duration(minutesLeft * 60)) left")
+                    Text("\(SettingsTestFormat.duration(minutesLeft * 60)) left", tableName: "Fork")
                         .font(.system(.largeTitle, design: .rounded, weight: .bold))
                         .monospacedDigit()
                         .lineLimit(1)
@@ -58,7 +64,7 @@ extension ISFTest {
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    Text("Ends at \(end.formatted(date: .omitted, time: .shortened))")
+                    Text("Ends at \(end.formatted(date: .omitted, time: .shortened))", tableName: "Fork")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
@@ -71,12 +77,12 @@ extension ISFTest {
         private var bolusText: String? {
             guard let test = state.test, let bolusAt = test.bolusAt else { return nil }
             let time = bolusAt.formatted(date: .omitted, time: .shortened)
-            let bolus = test.bolusUnits.map { String(localized: "Bolus \(state.formatUnits($0)) U at \(time)") }
-                ?? String(localized: "Bolus at \(time)")
+            let bolus = test.bolusUnits.map { String(localized: "Bolus \(state.formatUnits($0)) U at \(time)", table: "Fork") }
+                ?? String(localized: "Bolus at \(time)", table: "Fork")
             guard let iob = ISFTestEvaluator.shownIOBAtBolus(of: test) else { return bolus }
             // The amount stays with its unit and "on board" stays together; the line can still break between the rest.
             let amount = SettingsTestFormat.keepTogether(state.formatSignedUnits(iob), unit: "U")
-            let counted = String(localized: "\(amount) on board counted")
+            let counted = String(localized: "\(amount) on board counted", table: "Fork")
                 .replacingOccurrences(of: "on board", with: "on\u{00A0}board")
             return bolus + " · " + counted
         }
@@ -84,27 +90,33 @@ extension ISFTest {
         /// The low comes first: it is the one thing to act on during the wait. Red is kept for it, and the other rule
         /// uses a neutral glyph, so it doesn't look like a failed check.
         private var rulesCard: some View {
-            SettingsTestCard(title: String(localized: "During the test")) {
+            SettingsTestCard(title: String(localized: "During the test", table: "Fork")) {
                 SettingsTestDocsQuote(text: Docs.waitFourHours)
                 rule(
                     Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.red),
-                    "If Trio suspends insulin for a low, the test ends: treat the low as usual.",
+                    String(
+                        localized: "If Trio suspends insulin for a low, the test ends: treat the low as usual.",
+                        table: "Fork"
+                    ),
                     emphasized: true
                 )
                 // Logged, food or a treated low ends the test; unlogged, it would read as the ISF.
                 rule(
                     Image(systemName: "nosign").foregroundStyle(.secondary),
-                    "If you eat or treat a low, log it. The test then ends without a result, so it can't mislead you."
+                    String(
+                        localized: "If you eat or treat a low, log it. The test then ends without a result, so it can't mislead you.",
+                        table: "Fork"
+                    )
                 )
                 rule(
                     Image(systemName: "nosign").foregroundStyle(.secondary),
-                    "Another bolus also ends the test without a result."
+                    String(localized: "Another bolus also ends the test without a result.", table: "Fork")
                 )
             }
         }
 
         private var glucoseCard: some View {
-            SettingsTestCard(title: String(localized: "Glucose since the bolus")) {
+            SettingsTestCard(title: String(localized: "Glucose since the bolus", table: "Fork")) {
                 if let test = state.test {
                     // "--" once the newest reading is out of date: the warning under the chart says why.
                     let now = state.glucoseNow
@@ -113,14 +125,14 @@ extension ISFTest {
                         SettingsTestMetric(title: String(localized: "Start"), value: start.map(state.format) ?? "--"),
                         SettingsTestMetric(title: String(localized: "Now"), value: now.map(state.format) ?? "--"),
                         SettingsTestMetric(
-                            title: String(localized: "Change"),
+                            title: String(localized: "Change", table: "Fork"),
                             value: start.flatMap { start in now.map { state.formatChange($0 - start) } } ?? "--"
                         )
                     ])
 
                     // With nothing to draw yet, a line says so instead of an empty chart.
                     if state.runningReadings.isEmpty {
-                        Text("No readings since the bolus yet.")
+                        Text("No readings since the bolus yet.", tableName: "Fork")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     } else {
@@ -133,7 +145,10 @@ extension ISFTest {
 
                     if state.readingIsStale {
                         Label(
-                            "No recent glucose readings. Trio can't watch for lows without them.",
+                            String(
+                                localized: "No recent glucose readings. Trio can't watch for lows without them.",
+                                table: "Fork"
+                            ),
                             systemImage: "exclamationmark.triangle.fill"
                         )
                         .font(.footnote)
@@ -143,7 +158,7 @@ extension ISFTest {
             }
         }
 
-        private func rule(_ icon: some View, _ text: LocalizedStringKey, emphasized: Bool = false) -> some View {
+        private func rule(_ icon: some View, _ text: String, emphasized: Bool = false) -> some View {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 icon
                     .frame(minWidth: 22)

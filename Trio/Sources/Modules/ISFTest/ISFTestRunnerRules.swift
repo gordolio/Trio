@@ -303,15 +303,18 @@ extension ISFTestEvaluator {
         switch settling {
         case .noLoop:
             return String(
-                localized: "Trio hasn't looped in Basal Testing yet, so the test can't start. Check your CGM and pump, then begin again."
+                localized: "Trio hasn't looped in Basal Testing yet, so the test can't start. Check your CGM and pump, then begin again.",
+                table: "Fork"
             )
         case .tooFewReadings:
             return String(
-                localized: "Trio hasn't had enough CGM readings since you began to start the test. Check your CGM, then begin again."
+                localized: "Trio hasn't had enough CGM readings since you began to start the test. Check your CGM, then begin again.",
+                table: "Fork"
             )
         case .tempBasalRunning:
             return String(
-                localized: "A temp basal is still running on your pump, so the test can't start. Cancel it on the pump, then begin again."
+                localized: "A temp basal is still running on your pump, so the test can't start. Cancel it on the pump, then begin again.",
+                table: "Fork"
             )
         case .settled,
              .timeUp,
@@ -325,17 +328,23 @@ extension ISFTestEvaluator {
     static func noDoseSentence(_ noDose: ISFTestNoDose) -> String? {
         switch noDose {
         case .carbsOnBoard:
-            return String(localized: "Carbs are on board, so the test can't be judged. The docs test ISF with no carbs on board.")
+            return String(
+                localized: "Carbs are on board, so the test can't be judged. The docs test ISF with no carbs on board.",
+                table: "Fork"
+            )
         case .atOrBelowTarget:
-            return String(localized: "Your glucose is at or below your target, so the formula gives no dose.")
+            return String(localized: "Your glucose is at or below your target, so the formula gives no dose.", table: "Fork")
         case .iobCoversDose:
-            return String(localized: "Your insulin on board already covers the formula's correction, so there's no dose to give.")
+            return String(
+                localized: "Your insulin on board already covers the formula's correction, so there's no dose to give.",
+                table: "Fork"
+            )
         case .noSettings:
-            return String(localized: "Trio couldn't read your ISF or target, so it can't work out the dose.")
+            return String(localized: "Trio couldn't read your ISF or target, so it can't work out the dose.", table: "Fork")
         case .isfChanges,
              .isfChangesUntilDeadline:
             // The Check screen's sentence for its ISF-change row, the first of its info sheet's.
-            return String(localized: "The 4 hours from now cover more than one ISF.")
+            return String(localized: "The 4 hours from now cover more than one ISF.", table: "Fork")
         case .carbsUnread,
              .iobUnread,
              .noRecentReading:
@@ -374,42 +383,57 @@ extension ISFTestEvaluator {
         case .noBolus:
             let minutes = Int(ISFTest.Config.doseAllowance / 60)
             return String(
-                localized: "The test needs your bolus within \(minutes) minutes of starting. Trio didn't see one, so there was nothing to judge."
+                localized: "The test needs your bolus within \(minutes) minutes of starting. Trio didn't see one, so there was nothing to judge.",
+                table: "Fork"
             )
         case .interrupted:
             return test.interference
-                ?? String(localized: "Something changed during the test, so the result can't be trusted. Try again.")
+                ?? String(
+                    localized: "Something changed during the test, so the result can't be trusted. Try again.",
+                    table: "Fork"
+                )
         case .historyUnread:
             return historyUnreadNote
         case .tooSoon:
             return String(
-                localized: "This test ended after \(elapsedText(for: test)), so it's too soon to tell what your ISF did."
+                localized: "This test ended after \(elapsedText(for: test)), so it's too soon to tell what your ISF did.",
+                table: "Fork"
             )
         case .lowUnchecked:
-            return String(localized: "Trio couldn't read the pump history to check for a low, so it can't judge this test.")
+            return String(
+                localized: "Trio couldn't read the pump history to check for a low, so it can't judge this test.",
+                table: "Fork"
+            )
         case .noReadings:
             // "None recorded" only when none were since the bolus: with some, too few, too old or with a gap gave no mean.
             return test.readings.isEmpty
                 ? String(
-                    localized: "No CGM readings were recorded at the bolus or at the end of the test, so there is nothing to compare."
+                    localized: "No CGM readings were recorded at the bolus or at the end of the test, so there is nothing to compare.",
+                    table: "Fork"
                 )
                 : String(
-                    localized: "Trio didn't have 3 CGM readings close together at the bolus or at the end, so there is nothing to compare."
+                    localized: "Trio didn't have 3 CGM readings close together at the bolus or at the end, so there is nothing to compare.",
+                    table: "Fork"
                 )
         case .noAmount:
             return String(
-                localized: "The pump didn't record how much insulin the bolus gave, so there is no drop per unit to work out."
+                localized: "The pump didn't record how much insulin the bolus gave, so there is no drop per unit to work out.",
+                table: "Fork"
             )
         case .doseTooSmall:
-            return String(localized: "The dose was too small for this test to tell your ISF apart from CGM noise.")
+            return String(localized: "The dose was too small for this test to tell your ISF apart from CGM noise.", table: "Fork")
         case .forecastSuspend:
             return String(
-                localized: "Trio suspended insulin on its forecast while your glucose was still above your target, so the test can't tell."
+                localized: "Trio suspended insulin on its forecast while your glucose was still above your target, so the test can't tell.",
+                table: "Fork"
             )
         case .doseOverDocs:
-            return String(localized: "The bolus was more than the formula's dose, so the low can't be put down to your ISF.")
+            return String(
+                localized: "The bolus was more than the formula's dose, so the low can't be put down to your ISF.",
+                table: "Fork"
+            )
         case nil:
-            return String(localized: "Trio couldn't tell what your ISF did from this test.")
+            return String(localized: "Trio couldn't tell what your ISF did from this test.", table: "Fork")
         }
     }
 
@@ -458,7 +482,8 @@ extension ISFTestEvaluator {
     static func lowSuspendObservation(for test: ISFTestState) -> String? {
         guard test.endReason == .low, !isForecastSuspend(for: test), let suspendedAt = test.endedAt else { return nil }
         return String(
-            localized: "Trio suspended insulin for a low at \(suspendedAt.formatted(date: .omitted, time: .shortened))"
+            localized: "Trio suspended insulin for a low at \(suspendedAt.formatted(date: .omitted, time: .shortened))",
+            table: "Fork"
         )
     }
 
@@ -469,10 +494,10 @@ extension ISFTestEvaluator {
         switch test.endReason {
         case .low:
             return isForecastSuspend(for: test)
-                ? String(localized: ". Ended early: Trio suspended insulin on its forecast.")
-                : String(localized: ". Ended early: Trio suspended insulin for a low.")
-        case .endedEarly: return String(localized: ". You ended it early.")
-        case .interrupted: return String(localized: ". Ended early: it was interrupted.")
+                ? String(localized: ". Ended early: Trio suspended insulin on its forecast.", table: "Fork")
+                : String(localized: ". Ended early: Trio suspended insulin for a low.", table: "Fork")
+        case .endedEarly: return String(localized: ". You ended it early.", table: "Fork")
+        case .interrupted: return String(localized: ". Ended early: it was interrupted.", table: "Fork")
         case .completed,
              nil,
              .noBolus,
@@ -563,7 +588,7 @@ extension ISFTestEvaluator {
     /// tablets to act" on Raise until they have, otherwise "Waiting for your glucose to level off".
     static func levelingTitle(phase: ISFTestPhase, tabletsActed: Bool) -> String {
         phase == .raising && !tabletsActed
-            ? String(localized: "Waiting for the tablets to act")
-            : String(localized: "Waiting for your glucose to level off")
+            ? String(localized: "Waiting for the tablets to act", table: "Fork")
+            : String(localized: "Waiting for your glucose to level off", table: "Fork")
     }
 }

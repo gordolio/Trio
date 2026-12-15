@@ -48,7 +48,7 @@ struct ChatPublishedNutritionView: View {
         HStack(spacing: 6) {
             PublishedBadge(style: .label, items: items)
 
-            Text("· \(restaurantName)")
+            Text("· \(restaurantName)", tableName: "Fork")
                 .font(.caption.bold())
                 .foregroundColor(.secondary)
 
@@ -80,7 +80,7 @@ struct ChatPublishedNutritionView: View {
                         onVerifyItem?(item)
                     } label: {
                         HStack(spacing: 3) {
-                            Text("Verify", comment: "Button to verify published nutrition source")
+                            Text("Verify", tableName: "Fork", comment: "Button to verify published nutrition source")
                                 .font(.caption2.weight(.medium))
                             Image(systemName: "arrow.up.right.square")
                                 .font(.system(size: 9))

@@ -29,13 +29,13 @@ struct FoodDescriptionInputView: View {
 
                 // Description field
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Add context (optional)", comment: "Label for food description text field")
+                    Text("Add context (optional)", tableName: "Fork", comment: "Label for food description text field")
                         .font(.caption)
                         .foregroundColor(.secondary)
 
                     ZStack(alignment: .topLeading) {
                         if description.isEmpty {
-                            Text("e.g., sugar-free, homemade…", comment: "Placeholder for food description")
+                            Text("e.g., sugar-free, homemade…", tableName: "Fork", comment: "Placeholder for food description")
                                 .font(.subheadline)
                                 .foregroundColor(Color(.placeholderText))
                                 .padding(.horizontal, 6)
@@ -116,12 +116,12 @@ struct FoodDescriptionInputView: View {
                             .controlSize(.small)
                         if provisionalItems.isEmpty {
                             Text(
-                                "Analyzing image…",
+                                "Analyzing image…", tableName: "Fork",
                                 comment: "Status shown while immediate food image analysis waits for its first result"
                             )
                         } else {
                             Text(
-                                "Initial analysis updating…",
+                                "Initial analysis updating…", tableName: "Fork",
                                 comment: "Status shown while immediate food image analysis streams provisional results"
                             )
                         }
@@ -133,7 +133,7 @@ struct FoodDescriptionInputView: View {
                         Image(systemName: "checkmark.circle.fill")
                             .foregroundStyle(.green)
                         Text(
-                            "Initial analysis ready",
+                            "Initial analysis ready", tableName: "Fork",
                             comment: "Status shown when immediate food image analysis has completed"
                         )
                     }
@@ -159,7 +159,7 @@ struct FoodDescriptionInputView: View {
                 if !provisionalItems.isEmpty {
                     Divider()
                     HStack {
-                        Text("Preliminary total", comment: "Label for provisional total carbohydrate estimate")
+                        Text("Preliminary total", tableName: "Fork", comment: "Label for provisional total carbohydrate estimate")
                             .font(.caption.bold())
                         Spacer()
                         Text(

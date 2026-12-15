@@ -33,7 +33,7 @@
                 state.linkState = .linked(
                     host: host,
                     lastUpload: now.addingTimeInterval(-12 * 60),
-                    lastError: String(localized: "Upload failed (error 502)")
+                    lastError: String(localized: "Upload failed (error 502)", table: "Fork")
                 )
                 state.account = ada
             case .notLinked:

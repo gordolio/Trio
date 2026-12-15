@@ -358,13 +358,14 @@ extension ISFTest {
         private var devicesCheck: Check {
             Check(
                 id: "devices",
-                title: String(localized: "CGM and pump connected"),
-                detail: hasDevices ? nil : String(localized: "Connect a CGM and a pump first"),
+                title: String(localized: "CGM and pump connected", table: "Fork"),
+                detail: hasDevices ? nil : String(localized: "Connect a CGM and a pump first", table: "Fork"),
                 state: hasDevices ? .passed : .failed,
                 info: SettingsTestInfo(
-                    title: String(localized: "CGM and pump connected"),
+                    title: String(localized: "CGM and pump connected", table: "Fork"),
                     body: String(
-                        localized: "Trio needs your CGM to watch glucose and your pump to deliver the bolus and your basal while the test runs."
+                        localized: "Trio needs your CGM to watch glucose and your pump to deliver the bolus and your basal while the test runs.",
+                        table: "Fork"
                     )
                 )
             )
@@ -375,13 +376,14 @@ extension ISFTest {
             let blocks = ISFTestEvaluator.pumpBlocksBegin(pumpDelivery)
             return Check(
                 id: "pumpSuspended",
-                title: String(localized: "Pump not suspended"),
-                detail: blocks ? String(localized: "Resume insulin on your pump first") : nil,
+                title: String(localized: "Pump not suspended", table: "Fork"),
+                detail: blocks ? String(localized: "Resume insulin on your pump first", table: "Fork") : nil,
                 state: blocks ? .failed : .passed,
                 info: SettingsTestInfo(
-                    title: String(localized: "Pump not suspended"),
+                    title: String(localized: "Pump not suspended", table: "Fork"),
                     body: String(
-                        localized: "While insulin is suspended, your pump gives no basal and no bolus, so the test can't measure what one bolus does. A suspend, an alarm, or a site or reservoir change during the test ends it without a result."
+                        localized: "While insulin is suspended, your pump gives no basal and no bolus, so the test can't measure what one bolus does. A suspend, an alarm, or a site or reservoir change during the test ends it without a result.",
+                        table: "Fork"
                     )
                 )
             )
@@ -390,15 +392,16 @@ extension ISFTest {
         private var adjustmentsCheck: Check {
             Check(
                 id: "adjustments",
-                title: String(localized: "No override or temp target"),
+                title: String(localized: "No override or temp target", table: "Fork"),
                 detail: hasActiveAdjustment
-                    ? String(localized: "End it first. Both change your basal and sensitivity")
+                    ? String(localized: "End it first. Both change your basal and sensitivity", table: "Fork")
                     : nil,
                 state: hasActiveAdjustment ? .failed : .passed,
                 info: SettingsTestInfo(
-                    title: String(localized: "No override or temp target"),
+                    title: String(localized: "No override or temp target", table: "Fork"),
                     body: String(
-                        localized: "An override or a temp target changes how much insulin Trio gives and how it reads your sensitivity, so the test wouldn't show what your ISF does on its own."
+                        localized: "An override or a temp target changes how much insulin Trio gives and how it reads your sensitivity, so the test wouldn't show what your ISF does on its own.",
+                        table: "Fork"
                     ),
                     quote: "\(BasalTest.Docs.overridesChangeSettings)\n\(BasalTest.Docs.tempTargetsChangeInsulin)",
                     links: [BasalTest.Docs.overridesLink, BasalTest.Docs.tempTargetsLink]
@@ -409,13 +412,14 @@ extension ISFTest {
         private var pumpTempBasalCheck: Check {
             Check(
                 id: "pumpTempBasal",
-                title: String(localized: "No temp basal set on the pump"),
-                detail: hasPumpSetTempBasal ? String(localized: "Cancel it on the pump first") : nil,
+                title: String(localized: "No temp basal set on the pump", table: "Fork"),
+                detail: hasPumpSetTempBasal ? String(localized: "Cancel it on the pump first", table: "Fork") : nil,
                 state: hasPumpSetTempBasal ? .failed : .passed,
                 info: SettingsTestInfo(
-                    title: String(localized: "No temp basal set on the pump"),
+                    title: String(localized: "No temp basal set on the pump", table: "Fork"),
                     body: String(
-                        localized: "Basal Testing cancels a temp basal Trio set, but not one set on the pump itself. That one would keep running and change your basal during the test, so the drop wouldn't show what your ISF does on its own."
+                        localized: "Basal Testing cancels a temp basal Trio set, but not one set on the pump itself. That one would keep running and change your basal during the test, so the drop wouldn't show what your ISF does on its own.",
+                        table: "Fork"
                     )
                 )
             )
@@ -424,13 +428,14 @@ extension ISFTest {
         private var modeCheck: Check {
             Check(
                 id: "mode",
-                title: String(localized: "Basal Testing is off"),
+                title: String(localized: "Basal Testing is off", table: "Fork"),
                 detail: modeDetail,
                 state: modeAvailable ? .passed : .failed,
                 info: SettingsTestInfo(
-                    title: String(localized: "Basal Testing is off"),
+                    title: String(localized: "Basal Testing is off", table: "Fork"),
                     body: String(
-                        localized: "Trio switches itself to Basal Testing for the test and puts your usual dosing mode back afterwards, so it has to start from another mode."
+                        localized: "Trio switches itself to Basal Testing for the test and puts your usual dosing mode back afterwards, so it has to start from another mode.",
+                        table: "Fork"
                     )
                 )
             )
@@ -439,11 +444,15 @@ extension ISFTest {
         /// Under the mode check. While another test runs, Basal Testing is that test's, so the line names it and says nothing
         /// about switching modes: a switch would end it.
         private var modeDetail: String {
-            if modeAvailable { return String(localized: "\(currentMode.displayName) now. Trio returns to it after.") }
+            if modeAvailable {
+                return String(localized: "\(currentMode.displayName) now. Trio returns to it after.", table: "Fork") }
             if let running = otherRunningTest {
-                return String(localized: "The \(running.title) test has Basal Testing on. It goes off when that test ends.")
+                return String(
+                    localized: "The \(running.title) test has Basal Testing on. It goes off when that test ends.",
+                    table: "Fork"
+                )
             }
-            return String(localized: "Switch to your usual dosing mode first, so Trio can return you to it")
+            return String(localized: "Switch to your usual dosing mode first, so Trio can return you to it", table: "Fork")
         }
 
         /// The other settings test running now, or nil. The hub opens this screen while one does, so its steps can be read.
@@ -458,14 +467,16 @@ extension ISFTest {
         private var otherTestCheck: Check {
             Check(
                 id: "otherTest",
-                title: String(localized: "No other test running"),
+                title: String(localized: "No other test running", table: "Fork"),
                 // Not this test's own session: one open with no test of its own leaves the mode check to say the way out.
-                detail: otherRunningTest.map { String(localized: "The \($0.title) test is still running. Finish it first.") },
+                detail: otherRunningTest
+                    .map { String(localized: "The \($0.title) test is still running. Finish it first.", table: "Fork") },
                 state: otherRunningTest == nil ? .passed : .failed,
                 info: SettingsTestInfo(
-                    title: String(localized: "No other test running"),
+                    title: String(localized: "No other test running", table: "Fork"),
                     body: String(
-                        localized: "Only one settings test can run at a time, because each one puts your settings back when it ends."
+                        localized: "Only one settings test can run at a time, because each one puts your settings back when it ends.",
+                        table: "Fork"
                     )
                 )
             )
@@ -484,30 +495,35 @@ extension ISFTest {
                 value = formatWithUnits(average)
             } else if let glucose = currentGlucose, let latest = recentReadings.first?.date {
                 value = String(
-                    localized: "\(formatWithUnits(glucose)), \(SettingsTestFormat.duration(Date().timeIntervalSince(latest))) ago"
+                    localized: "\(formatWithUnits(glucose)), \(SettingsTestFormat.duration(Date().timeIntervalSince(latest))) ago",
+                    table: "Fork"
                 )
             } else {
-                value = String(localized: "Waiting")
+                value = String(localized: "Waiting", table: "Fork")
             }
             // At or below a high target, the row after this one says why there is no path.
             let path: String?
             switch startPath {
             case .raise:
-                path = String(localized: "Below \(format(Config.docsStartAim)): you'll raise it with glucose tablets first")
-            case .dose: path = String(localized: "Ready for the dose")
+                path = String(
+                    localized: "Below \(format(Config.docsStartAim)): you'll raise it with glucose tablets first",
+                    table: "Fork"
+                )
+            case .dose: path = String(localized: "Ready for the dose", table: "Fork")
             case nil,
                  .noDose: path = nil
             }
             return Check(
                 id: "glucose",
-                title: String(localized: "Glucose now"),
+                title: String(localized: "Glucose now", table: "Fork"),
                 detail: path,
                 value: value,
                 state: .info,
                 info: SettingsTestInfo(
-                    title: String(localized: "Glucose now"),
+                    title: String(localized: "Glucose now", table: "Fork"),
                     body: String(
-                        localized: "The average of your last 3 CGM readings, where the test starts from. The tablets and the dose are worked out from it. Without a recent reading, this shows your newest one and how old it is. It's here for you to judge and doesn't hold up the start."
+                        localized: "The average of your last 3 CGM readings, where the test starts from. The tablets and the dose are worked out from it. Without a recent reading, this shows your newest one and how old it is. It's here for you to judge and doesn't hold up the start.",
+                        table: "Fork"
                     ),
                     reading: path,
                     quote: Docs.chooseTestingTime,
@@ -525,17 +541,19 @@ extension ISFTest {
             let targetText = SettingsTestFormat.keepTogether(formatTarget(target), unit: glucoseUnits.rawValue)
             return Check(
                 id: "noDose",
-                title: String(localized: "Glucose above your target"),
+                title: String(localized: "Glucose above your target", table: "Fork"),
                 detail: String(
-                    localized: "Your glucose isn't above your target, and at a target of 150 or more the test has nothing to raise it to."
+                    localized: "Your glucose isn't above your target, and at a target of 150 or more the test has nothing to raise it to.",
+                    table: "Fork"
                 ),
                 state: .failed,
                 info: SettingsTestInfo(
-                    title: String(localized: "Glucose above your target"),
+                    title: String(localized: "Glucose above your target", table: "Fork"),
                     body: String(
-                        localized: "The correction dose is your glucose minus your target, divided by your ISF, so the test needs glucose above your target, and tablets can't raise it there. \(tabletAimText)"
+                        localized: "The correction dose is your glucose minus your target, divided by your ISF, so the test needs glucose above your target, and tablets can't raise it there. \(tabletAimText)",
+                        table: "Fork"
                     ),
-                    reading: String(localized: "Your target is \(targetText)"),
+                    reading: String(localized: "Your target is \(targetText)", table: "Fork"),
                     quote: Docs.chooseTestingTime,
                     links: [Docs.testingMethodLink]
                 )
@@ -547,7 +565,8 @@ extension ISFTest {
         var tabletAimText: String {
             let aim = formatWithUnits(Config.docsStartAim)
             return String(
-                localized: "The test's tablets aim for around \(aim), from \"around 150 mg/dL or 8.3 mmol/L\" in Trio docs. At a target of \(aim) or more, the test has no higher number to aim for."
+                localized: "The test's tablets aim for around \(aim), from \"around 150 mg/dL or 8.3 mmol/L\" in Trio docs. At a target of \(aim) or more, the test has no higher number to aim for.",
+                table: "Fork"
             )
         }
 
@@ -556,7 +575,9 @@ extension ISFTest {
             if let arrow = trendArrow {
                 value = arrow
             } else {
-                value = recentReadings.isEmpty || readingIsStale ? String(localized: "Waiting") : String(localized: "No arrow")
+                value = recentReadings
+                    .isEmpty || readingIsStale ? String(localized: "Waiting", table: "Fork") :
+                    String(localized: "No arrow", table: "Fork")
             }
             return Check(
                 id: "trend",
@@ -566,7 +587,8 @@ extension ISFTest {
                 info: SettingsTestInfo(
                     title: String(localized: "Trend"),
                     body: String(
-                        localized: "The arrow is your CGM's own. It's here for you to judge and doesn't hold up the start."
+                        localized: "The arrow is your CGM's own. It's here for you to judge and doesn't hold up the start.",
+                        table: "Fork"
                     )
                 )
             )
@@ -585,7 +607,9 @@ extension ISFTest {
             return Check(
                 id: "iob",
                 title: String(localized: "Insulin on board"),
-                value: currentIOB.map { String(localized: "\(formatSignedUnits($0)) U") } ?? String(localized: "Not read yet"),
+                value: currentIOB
+                    .map { String(localized: "\(formatSignedUnits($0)) U", table: "Fork") } ??
+                    String(localized: "Not read yet", table: "Fork"),
                 state: warns ? .warning : .info,
                 info: iobInfo
             )
@@ -598,12 +622,13 @@ extension ISFTest {
                     unit: "U"
                 )
                 let doseText = SettingsTestFormat.keepTogether(formatUnits(dose), unit: "U")
-                return String(localized: "The test's dose is about \(doseText), so its line is \(line)")
+                return String(localized: "The test's dose is about \(doseText), so its line is \(line)", table: "Fork")
             }
             return SettingsTestInfo(
                 title: String(localized: "Insulin on board"),
                 body: String(
-                    localized: "Insulin still working from an earlier dose or SMB adds to the drop the test measures, and negative insulin on board, basal Trio held back, takes from it. More than \(stepPercent)% of the test's dose, the smallest ISF change in Trio docs, can sway the result, so you choose whether the test waits for it or counts it. More than the whole dose holds up the start."
+                    localized: "Insulin still working from an earlier dose or SMB adds to the drop the test measures, and negative insulin on board, basal Trio held back, takes from it. More than \(stepPercent)% of the test's dose, the smallest ISF change in Trio docs, can sway the result, so you choose whether the test waits for it or counts it. More than the whole dose holds up the start.",
+                    table: "Fork"
                 ),
                 reading: reading,
                 quote: Docs.smallChanges,
@@ -617,14 +642,16 @@ extension ISFTest {
             let doseText = SettingsTestFormat.keepTogether(formatUnits(dose), unit: "U")
             let detail = iob < 0
                 ? String(
-                    localized: "Trio held back \(formatUnits(abs(iob))) U of basal, more than the test's whole dose (\(doseText)). Begin once it has come back."
+                    localized: "Trio held back \(formatUnits(abs(iob))) U of basal, more than the test's whole dose (\(doseText)). Begin once it has come back.",
+                    table: "Fork"
                 )
                 : String(
-                    localized: "\(formatUnits(iob)) U is more than the test's whole dose (\(doseText)). Begin once it has come down."
+                    localized: "\(formatUnits(iob)) U is more than the test's whole dose (\(doseText)). Begin once it has come down.",
+                    table: "Fork"
                 )
             return Check(
                 id: "iobBlock",
-                title: String(localized: "Too much insulin on board"),
+                title: String(localized: "Too much insulin on board", table: "Fork"),
                 detail: detail,
                 state: .failed,
                 info: iobInfo
@@ -654,8 +681,8 @@ extension ISFTest {
             let grams = cob.formatted(.number.precision(.fractionLength(0 ... 1)))
             return Check(
                 id: "cob",
-                title: String(localized: "No carbs on board"),
-                detail: blocks ? String(localized: "\(grams) g on board. Begin once Trio counts none") : nil,
+                title: String(localized: "No carbs on board", table: "Fork"),
+                detail: blocks ? String(localized: "\(grams) g on board. Begin once Trio counts none", table: "Fork") : nil,
                 state: blocks ? .failed : .passed,
                 info: cobInfo
             )
@@ -668,7 +695,7 @@ extension ISFTest {
             return Check(
                 id: "cobUnread",
                 title: String(localized: "Carbs on board"),
-                value: String(localized: "Not read yet"),
+                value: String(localized: "Not read yet", table: "Fork"),
                 state: .info,
                 info: cobInfo
             )
@@ -676,9 +703,10 @@ extension ISFTest {
 
         private var cobInfo: SettingsTestInfo {
             SettingsTestInfo(
-                title: String(localized: "No carbs on board"),
+                title: String(localized: "No carbs on board", table: "Fork"),
                 body: String(
-                    localized: "The carbs Trio still counts as absorbing. Carbs still raising glucose hide part of the drop the test measures, so the test waits until Trio counts none."
+                    localized: "The carbs Trio still counts as absorbing. Carbs still raising glucose hide part of the drop the test measures, so the test waits until Trio counts none.",
+                    table: "Fork"
                 ),
                 quote: Docs.testISFWhenFasting,
                 links: [Docs.testingMethodLink]
@@ -690,13 +718,14 @@ extension ISFTest {
         private var basalCheck: Check {
             Check(
                 id: "basal",
-                title: String(localized: "Basal test"),
+                title: String(localized: "Basal test", table: "Fork"),
                 value: ISFTestEvaluator.basalGateText(basalGate),
                 state: warnings.contains(.basalNotSteady) ? .warning : .info,
                 info: SettingsTestInfo(
-                    title: String(localized: "Basal test"),
+                    title: String(localized: "Basal test", table: "Fork"),
                     body: String(
-                        localized: "ISF is tested on steady basal. The test reads how far one bolus brings glucose down, and a basal that's too high or too low moves glucose on its own, which adds to that drop or hides part of it. It's here for you to judge and doesn't hold up the start."
+                        localized: "ISF is tested on steady basal. The test reads how far one bolus brings glucose down, and a basal that's too high or too low moves glucose on its own, which adds to that drop or hides part of it. It's here for you to judge and doesn't hold up the start.",
+                        table: "Fork"
                     ),
                     quote: Docs.basalFirst,
                     links: [Docs.whyBasalRatesMatterLink, BasalTest.Docs.fastingTestsLink]
@@ -716,15 +745,16 @@ extension ISFTest {
             )
             return Check(
                 id: "isfChange",
-                title: String(localized: "ISF changes during the test"),
+                title: String(localized: "ISF changes during the test", table: "Fork"),
                 value: entries.map { formatISF($0.value) }.joined(separator: ", "),
                 state: warnings.contains(.isfChanges) ? .warning : .info,
                 info: SettingsTestInfo(
-                    title: String(localized: "ISF changes during the test"),
+                    title: String(localized: "ISF changes during the test", table: "Fork"),
                     body: String(
-                        localized: "The 4 hours from now cover more than one ISF. The dose and the result use the one in force at your bolus. It doesn't hold up the start."
+                        localized: "The 4 hours from now cover more than one ISF. The dose and the result use the one in force at your bolus. It doesn't hold up the start.",
+                        table: "Fork"
                     ),
-                    reading: String(localized: "These hours cover \(spans)"),
+                    reading: String(localized: "These hours cover \(spans)", table: "Fork"),
                     quote: Docs.testSystematically,
                     links: [Docs.bestPracticesLink]
                 )
@@ -742,13 +772,13 @@ extension ISFTest {
             )
             return Check(
                 id: "isfChange",
-                title: String(localized: "ISF changes during the test"),
+                title: String(localized: "ISF changes during the test", table: "Fork"),
                 detail: sentence,
                 state: .failed,
                 info: SettingsTestInfo(
-                    title: String(localized: "ISF changes during the test"),
+                    title: String(localized: "ISF changes during the test", table: "Fork"),
                     body: sentence ?? "",
-                    reading: String(localized: "These hours cover \(spans)"),
+                    reading: String(localized: "These hours cover \(spans)", table: "Fork"),
                     quote: Docs.testSystematically,
                     links: [Docs.bestPracticesLink]
                 )
@@ -769,18 +799,20 @@ extension ISFTest {
             let target = targetNow.map { SettingsTestFormat.keepTogether(formatTarget($0), unit: units) }
             return Check(
                 id: "lowThreshold",
-                title: String(localized: "Low threshold"),
+                title: String(localized: "Low threshold", table: "Fork"),
                 detail: String(
-                    localized: "Your low threshold is at or above your target, so Trio may suspend right after the dose."
+                    localized: "Your low threshold is at or above your target, so Trio may suspend right after the dose.",
+                    table: "Fork"
                 ),
                 value: threshold,
                 state: .warning,
                 info: SettingsTestInfo(
-                    title: String(localized: "Low threshold"),
+                    title: String(localized: "Low threshold", table: "Fork"),
                     body: String(
-                        localized: "Basal Testing suspends insulin when your glucose or Trio's forecast goes below your low threshold, or \(basalTesting) if that's higher. After the dose, the forecast heads for your target. A suspend while your glucose is still above your target ends the test without a result. It doesn't hold up the start."
+                        localized: "Basal Testing suspends insulin when your glucose or Trio's forecast goes below your low threshold, or \(basalTesting) if that's higher. After the dose, the forecast heads for your target. A suspend while your glucose is still above your target ends the test without a result. It doesn't hold up the start.",
+                        table: "Fork"
                     ),
-                    reading: target.map { String(localized: "Your target is \($0)") }
+                    reading: target.map { String(localized: "Your target is \($0)", table: "Fork") }
                 )
             )
         }
@@ -807,11 +839,15 @@ extension ISFTest {
         /// What the Raise step says instead of the tablets when there are none to count.
         var noTabletsMessage: String? {
             switch noTabletsReason {
-            case .noRecentReading: return String(localized: "Waiting for a recent CGM reading")
-            case .noCarbRatio: return String(localized: "Trio couldn't read your carb ratio, so it can't count the tablets.")
+            case .noRecentReading: return String(localized: "Waiting for a recent CGM reading", table: "Fork")
+            case .noCarbRatio: return String(
+                    localized: "Trio couldn't read your carb ratio, so it can't count the tablets.",
+                    table: "Fork"
+                )
             case .atOrAboveAim:
                 return String(
-                    localized: "Your glucose is already at or above \(formatWithUnits(Config.docsStartAim)), so there are no tablets to take."
+                    localized: "Your glucose is already at or above \(formatWithUnits(Config.docsStartAim)), so there are no tablets to take.",
+                    table: "Fork"
                 )
             case nil: return nil
             }
@@ -902,7 +938,10 @@ extension ISFTest {
             guard let test else { return nil }
             let minutes = Int(Config.doseAllowance / 60)
             let time = test.doseDeadline.formatted(date: .omitted, time: .shortened)
-            return String(localized: "The test needs your bolus within \(minutes) minutes of starting, by \(time).")
+            return String(
+                localized: "The test needs your bolus within \(minutes) minutes of starting, by \(time).",
+                table: "Fork"
+            )
         }
 
         /// The Recommended Bolus Percentage as a fraction, e.g. 0.8.
@@ -932,7 +971,8 @@ extension ISFTest {
             let docs = SettingsTestFormat.keepTogether(formatUnits(dose), unit: "U")
             let percent = bolusPercent
             let perUnit = String(
-                localized: "Tap Trio's suggestion or enter the formula's dose: the test judges your ISF per unit you actually give."
+                localized: "Tap Trio's suggestion or enter the formula's dose: the test judges your ISF per unit you actually give.",
+                table: "Fork"
             )
             let comparison = ISFTestEvaluator.suggestionComparison(percent: percent)
             if comparison == .less, let glucose = doseGlucose, let isf = doseSettings?.isf,
@@ -946,10 +986,12 @@ extension ISFTest {
             {
                 return (
                     String(
-                        localized: "Trio will suggest about \(suggested). That's \(percent)% of the formula's \(docs). Enter the formula's \(docs) instead of tapping Trio's suggestion."
+                        localized: "Trio will suggest about \(suggested). That's \(percent)% of the formula's \(docs). Enter the formula's \(docs) instead of tapping Trio's suggestion.",
+                        table: "Fork"
                     ),
                     String(
-                        localized: "Trio's bolus calculator suggests the formula's dose times your Recommended Bolus Percentage (\(percent)%). That's too small for this test to tell your ISF apart from CGM noise, so enter the formula's \(docs)."
+                        localized: "Trio's bolus calculator suggests the formula's dose times your Recommended Bolus Percentage (\(percent)%). That's too small for this test to tell your ISF apart from CGM noise, so enter the formula's \(docs).",
+                        table: "Fork"
                     )
                 )
             }
@@ -957,28 +999,34 @@ extension ISFTest {
             case .less:
                 return (
                     String(
-                        localized: "Trio will suggest about \(suggested). That's \(percent)% of the formula's \(docs). Either is fine: the result is worked out from what you give."
+                        localized: "Trio will suggest about \(suggested). That's \(percent)% of the formula's \(docs). Either is fine: the result is worked out from what you give.",
+                        table: "Fork"
                     ),
                     String(
-                        localized: "Trio's bolus calculator suggests the formula's dose times your Recommended Bolus Percentage (\(percent)%). SMBs normally give the rest, but they're off during the test."
+                        localized: "Trio's bolus calculator suggests the formula's dose times your Recommended Bolus Percentage (\(percent)%). SMBs normally give the rest, but they're off during the test.",
+                        table: "Fork"
                     ) + " " + perUnit
                 )
             case .same:
                 return (
-                    String(localized: "Trio will suggest about the formula's \(docs)."),
+                    String(localized: "Trio will suggest about the formula's \(docs).", table: "Fork"),
                     String(
-                        localized: "Trio's bolus calculator suggests the formula's dose times your Recommended Bolus Percentage (\(percent)%), so the two match."
+                        localized: "Trio's bolus calculator suggests the formula's dose times your Recommended Bolus Percentage (\(percent)%), so the two match.",
+                        table: "Fork"
                     ) + " " + perUnit
                 )
             case .more:
                 // More than the docs' dose can bring on a low the ISF doesn't explain, so the docs' dose is the one to give.
                 return (
                     String(
-                        localized: "Trio will suggest about \(suggested). That's \(percent)% of the formula's \(docs). Enter the formula's \(docs) instead of tapping Trio's suggestion."
+                        localized: "Trio will suggest about \(suggested). That's \(percent)% of the formula's \(docs). Enter the formula's \(docs) instead of tapping Trio's suggestion.",
+                        table: "Fork"
                     ),
                     String(
-                        localized: "Trio's bolus calculator suggests the formula's dose times your Recommended Bolus Percentage (\(percent)%), so its suggestion is more than the formula's dose."
-                    ) + " " + String(localized: "Enter the formula's \(docs) instead of tapping Trio's suggestion.")
+                        localized: "Trio's bolus calculator suggests the formula's dose times your Recommended Bolus Percentage (\(percent)%), so its suggestion is more than the formula's dose.",
+                        table: "Fork"
+                    ) + " " +
+                        String(localized: "Enter the formula's \(docs) instead of tapping Trio's suggestion.", table: "Fork")
                 )
             }
         }
@@ -1021,21 +1069,21 @@ extension ISFTest {
         var raiseStatus: String? {
             if canDose {
                 return trendArrow == nil
-                    ? String(localized: "Your CGM gives no arrow, so check that the readings have leveled off.")
-                    : String(localized: "Your glucose has leveled off.")
+                    ? String(localized: "Your CGM gives no arrow, so check that the readings have leveled off.", table: "Fork")
+                    : String(localized: "Your glucose has leveled off.", table: "Fork")
             }
             // Carbs on board hold the dose on this path too, and unread they aren't known to be none.
             if currentCOB == nil {
-                return String(localized: "Waiting for Trio to read carbs on board")
+                return String(localized: "Waiting for Trio to read carbs on board", table: "Fork")
             }
             if !ISFTestEvaluator.carbsAllowDose(currentCOB) {
                 return ISFTestEvaluator.noDoseSentence(.carbsOnBoard)
             }
             if !tabletsActed {
-                return String(localized: "Waiting for your glucose to rise from the tablets.")
+                return String(localized: "Waiting for your glucose to rise from the tablets.", table: "Fork")
             }
             if !tabletsLeveledOff { return nil }
-            return String(localized: "Work Out My Dose turns on once the arrow is flat.")
+            return String(localized: "Work Out My Dose turns on once the arrow is flat.", table: "Fork")
         }
 
         /// Why Work Out My Dose is off, in the words the Raise step shows for it: waiting for a recent reading, or what its
@@ -1052,15 +1100,17 @@ extension ISFTest {
             guard let dose = docsDose else { return nil }
             let doseText = SettingsTestFormat.keepTogether(formatUnits(dose), unit: "U")
             guard let iob = currentIOB, let line = doseIOBLine else {
-                return String(localized: "Waiting for Trio's insulin on board.")
+                return String(localized: "Waiting for Trio's insulin on board.", table: "Fork")
             }
             let iobText = SettingsTestFormat.keepTogether(formatSignedUnits(iob), unit: "U")
             return iob < 0
                 ? String(
-                    localized: "Your insulin on board is \(iobText), more than \(lineText(line)) from zero: \(stepPercent)% of this dose of \(doseText), the smallest ISF change in Trio docs."
+                    localized: "Your insulin on board is \(iobText), more than \(lineText(line)) from zero: \(stepPercent)% of this dose of \(doseText), the smallest ISF change in Trio docs.",
+                    table: "Fork"
                 )
                 : String(
-                    localized: "Your insulin on board is \(iobText), over \(lineText(line)): \(stepPercent)% of this dose of \(doseText), the smallest ISF change in Trio docs."
+                    localized: "Your insulin on board is \(iobText), over \(lineText(line)): \(stepPercent)% of this dose of \(doseText), the smallest ISF change in Trio docs.",
+                    table: "Fork"
                 )
         }
 
@@ -1072,8 +1122,8 @@ extension ISFTest {
             if let reason = noDoseReason {
                 switch reason {
                 case .noRecentReading: return WaitingRow.recentReading.text
-                case .carbsUnread: return String(localized: "Waiting for Trio to read carbs on board")
-                case .iobUnread: return String(localized: "Waiting for Trio's insulin on board")
+                case .carbsUnread: return String(localized: "Waiting for Trio to read carbs on board", table: "Fork")
+                case .iobUnread: return String(localized: "Waiting for Trio's insulin on board", table: "Fork")
                 case .atOrBelowTarget,
                      .carbsOnBoard,
                      .iobCoversDose,
@@ -1082,7 +1132,7 @@ extension ISFTest {
                      .noSettings: return ISFTestEvaluator.noDoseSentence(reason)
                 }
             }
-            if !glucoseIsLevel { return String(localized: "Open Treatments turns on once the arrow is flat.") }
+            if !glucoseIsLevel { return String(localized: "Open Treatments turns on once the arrow is flat.", table: "Fork") }
             if doseWaitsForTablets { return ISFTestEvaluator.levelingTitle(phase: .dosing, tabletsActed: true) }
             return doseIOBAllows ? nil : iobWaitText
         }
@@ -1354,7 +1404,10 @@ extension ISFTest {
         // MARK: - Start
 
         private var noRecentGlucoseMessage: String {
-            String(localized: "Trio has no recent glucose reading. Wait for your CGM's next reading, then try again.")
+            String(
+                localized: "Trio has no recent glucose reading. Wait for your CGM's next reading, then try again.",
+                table: "Fork"
+            )
         }
 
         func requestStart() {
@@ -1365,7 +1418,10 @@ extension ISFTest {
                 return
             }
             guard let isf = isfNow, isf > 0, targetNow != nil else {
-                errorMessage = String(localized: "Trio couldn't read your ISF and glucose target. Check them, then try again.")
+                errorMessage = String(
+                    localized: "Trio couldn't read your ISF and glucose target. Check them, then try again.",
+                    table: "Fork"
+                )
                 return
             }
             showStartConfirmation = true
@@ -1413,11 +1469,14 @@ extension ISFTest {
         var settleLine: String {
             switch settling {
             case .noLoop:
-                return String(localized: "SMBs are off, but Trio hasn't looped in Basal Testing since you began.")
+                return String(localized: "SMBs are off, but Trio hasn't looped in Basal Testing since you began.", table: "Fork")
             case .tooFewReadings:
-                return String(localized: "SMBs are off, but your CGM hasn't had enough readings since Trio's first loop.")
+                return String(
+                    localized: "SMBs are off, but your CGM hasn't had enough readings since Trio's first loop.",
+                    table: "Fork"
+                )
             case .tempBasalRunning:
-                return String(localized: "SMBs are off, but a temp basal is still running on your pump.")
+                return String(localized: "SMBs are off, but a temp basal is still running on your pump.", table: "Fork")
             case nil,
                  .settled,
                  .timeUp,
@@ -1427,16 +1486,19 @@ extension ISFTest {
             let readings = Config.settleReadings
             guard settleShowsIOB, let line = test?.iobLine else {
                 return String(
-                    localized: "SMBs are off. The test starts after Trio's first loop in Basal Testing and \(readings) CGM readings since."
+                    localized: "SMBs are off. The test starts after Trio's first loop in Basal Testing and \(readings) CGM readings since.",
+                    table: "Fork"
                 )
             }
             let lineText = lineText(line)
             return (currentIOB ?? 0) < 0
                 ? String(
-                    localized: "SMBs are off. The test starts after Trio's first loop in Basal Testing and \(readings) CGM readings since, once your insulin on board is within \(lineText) of zero."
+                    localized: "SMBs are off. The test starts after Trio's first loop in Basal Testing and \(readings) CGM readings since, once your insulin on board is within \(lineText) of zero.",
+                    table: "Fork"
                 )
                 : String(
-                    localized: "SMBs are off. The test starts after Trio's first loop in Basal Testing and \(readings) CGM readings since, once your insulin on board is under \(lineText)."
+                    localized: "SMBs are off. The test starts after Trio's first loop in Basal Testing and \(readings) CGM readings since, once your insulin on board is under \(lineText).",
+                    table: "Fork"
                 )
         }
 
@@ -1458,7 +1520,7 @@ extension ISFTest {
         var settleReadingsText: String? {
             guard settleLoopedAt != nil, let count = settleReadings else { return nil }
             let needed = Config.settleReadings
-            return count >= needed ? String(localized: "Done") : String(localized: "\(count) of \(needed)")
+            return count >= needed ? String(localized: "Done") : String(localized: "\(count) of \(needed)", table: "Fork")
         }
 
         /// Whether settling still waits for insulin on board to come under the line, from the insulin on board now.
@@ -1479,16 +1541,21 @@ extension ISFTest {
         var settleTimeUpQuestion: String? {
             guard case .timeUp = settling, let line = test?.iobLine else { return nil }
             guard let currentIOB else {
-                return String(localized: "Trio still hasn't read your insulin on board. Count it and go on, or cancel?")
+                return String(
+                    localized: "Trio still hasn't read your insulin on board. Count it and go on, or cancel?",
+                    table: "Fork"
+                )
             }
             let iob = SettingsTestFormat.keepTogether(formatSignedUnits(currentIOB), unit: "U")
             return currentIOB < 0
                 ? String(
-                    localized: "Your insulin on board is still \(iob), more than \(lineText(line)) from zero. Count it and go on, or cancel?"
+                    localized: "Your insulin on board is still \(iob), more than \(lineText(line)) from zero. Count it and go on, or cancel?",
+                    table: "Fork"
                 )
                 :
                 String(
-                    localized: "Your insulin on board is still \(iob), over \(lineText(line)). Count it and go on, or cancel?"
+                    localized: "Your insulin on board is still \(iob), over \(lineText(line)). Count it and go on, or cancel?",
+                    table: "Fork"
                 )
         }
 

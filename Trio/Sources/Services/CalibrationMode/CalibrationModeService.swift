@@ -341,8 +341,8 @@ final class BaseCalibrationModeService: CalibrationModeService, Injectable {
 
     func scheduleReadyNotification() {
         let content = UNMutableNotificationContent()
-        content.title = String(localized: "Ready to Test")
-        content.body = String(localized: "Conditions are stable. Open Trio to start your carb ratio test.")
+        content.title = String(localized: "Ready to Test", table: "Fork")
+        content.body = String(localized: "Conditions are stable. Open Trio to start your carb ratio test.", table: "Fork")
         content.sound = .default
 
         let request = UNNotificationRequest(
@@ -360,8 +360,8 @@ final class BaseCalibrationModeService: CalibrationModeService, Injectable {
 
     func scheduleResultsNotification(at date: Date) {
         let content = UNMutableNotificationContent()
-        content.title = String(localized: "Test Complete")
-        content.body = String(localized: "Your carb ratio calibration results are ready.")
+        content.title = String(localized: "Test Complete", table: "Fork")
+        content.body = String(localized: "Your carb ratio calibration results are ready.", table: "Fork")
         content.sound = .default
 
         let timeInterval = date.timeIntervalSinceNow

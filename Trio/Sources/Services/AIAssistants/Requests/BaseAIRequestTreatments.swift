@@ -150,13 +150,13 @@ final class BaseAIRequestTreatments: AIRequestTreatments {
         if let glucose, Decimal(glucose.mgdl) < lowGlucoseMgdl {
             let reading = AIRequestDisplayText.value(mgdl: glucose.mgdl, displayUnits: displayUnits)
             return String(
-                localized: "glucose is low (\(reading))",
+                localized: "glucose is low (\(reading))", table: "Fork",
                 comment: "Why Trio's dose is 0 U: the placeholder is the glucose, for example '52 mg/dL'"
             )
         }
         if minPredBG < lowGlucoseMgdl {
             return String(
-                localized: "glucose is forecast to go low",
+                localized: "glucose is forecast to go low", table: "Fork",
                 comment: "Why Trio's dose is 0 U: Trio's forecast goes under 54 mg/dL"
             )
         }
@@ -165,21 +165,21 @@ final class BaseAIRequestTreatments: AIRequestTreatments {
             // A loop that never ran has no date, so its age is as long as is reported: a day.
             let minutes = String(Int(min(loopAge, longestLoopAge) / 60))
             return String(
-                localized: "the loop hasn't run for \(minutes) min",
+                localized: "the loop hasn't run for \(minutes) min", table: "Fork",
                 comment: "Why Trio's dose is 0 U: the placeholder is how many minutes ago the loop last ran"
             )
         }
         // The calculator reads glucose as 0 when there is none, which is under 54 too.
         if glucose == nil {
             return String(
-                localized: "there's no recent glucose reading",
+                localized: "there's no recent glucose reading", table: "Fork",
                 comment: "Why Trio's dose is 0 U: Trio has no glucose reading"
             )
         }
         // The calculator limits the dose to what is left under the max: the max less the insulin on board.
         if let iob, iob >= maxIOB {
             return String(
-                localized: "insulin on board is at your max",
+                localized: "insulin on board is at your max", table: "Fork",
                 comment: "Why Trio's dose is 0 U: the insulin Trio has already given is at the max insulin on board"
             )
         }

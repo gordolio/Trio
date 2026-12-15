@@ -4,8 +4,8 @@ import SwiftUI
 import Swinject
 
 @available(iOS 16.0, *) struct ScanFoodIntent: AppIntent {
-    static var title = LocalizedStringResource("Scan Food with AI")
-    static var description = IntentDescription(.init("Opens the camera to scan food in Trio"))
+    static var title = LocalizedStringResource("Scan Food with AI", table: "Fork")
+    static var description = IntentDescription(LocalizedStringResource("Opens the camera to scan food in Trio", table: "Fork"))
     static var openAppWhenRun: Bool = true
 
     @MainActor func perform() async throws -> some IntentResult {

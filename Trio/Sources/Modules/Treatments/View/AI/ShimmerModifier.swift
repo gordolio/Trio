@@ -222,7 +222,7 @@ struct AnimatedSparkleIcon: View {
     struct ShimmerModifier_Previews: PreviewProvider {
         static var previews: some View {
             VStack(spacing: 20) {
-                Text("32g")
+                Text("32g", tableName: "Fork")
                     .font(.body.monospacedDigit())
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
@@ -230,7 +230,7 @@ struct AnimatedSparkleIcon: View {
                     .cornerRadius(6)
                     .shimmer(isAnimating: true)
 
-                Text("Total: 47g")
+                Text("Total: 47g", tableName: "Fork")
                     .font(.headline)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 8)
@@ -240,7 +240,7 @@ struct AnimatedSparkleIcon: View {
 
                 HStack {
                     AnimatedSparkleIcon(isAnimating: true)
-                    Text("Recalculating...")
+                    Text("Recalculating...", tableName: "Fork")
                         .font(.caption)
                         .foregroundColor(.secondary)
                 }

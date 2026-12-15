@@ -163,7 +163,7 @@ import Observation
         guard case let .active(details) = phase, amount == requestedCarbs else { return nil }
         let grams = gramFormatter.string(from: details.carbs as NSDecimalNumber) ?? "\(details.carbs)"
         return String(
-            localized: "\(grams) g",
+            localized: "\(grams) g", table: "Fork",
             locale: locale,
             comment: "Carbs of an AI assistant's request on the watch's Confirm screen, in grams that may have decimals"
         )
@@ -385,14 +385,14 @@ import Observation
 
     private static var openOnIPhoneText: String {
         String(
-            localized: "Open this request on your iPhone.",
+            localized: "Open this request on your iPhone.", table: "Fork",
             comment: "Watch notice when the iPhone couldn't be reached to open or confirm an AI assistant's request"
         )
     }
 
     private static var openAgainText: String {
         String(
-            localized: "Open the request again.",
+            localized: "Open the request again.", table: "Fork",
             comment: "Watch notice when an AI assistant's request closed because the watch's amounts were reset"
         )
     }

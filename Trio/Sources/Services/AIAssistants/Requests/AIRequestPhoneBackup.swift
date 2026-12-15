@@ -54,12 +54,12 @@ final class AIRequestPhoneBackup: AIRequestPhoneBackupScheduling {
         switch askedOn {
         case .watch:
             content.body = String(
-                localized: "\(prompt.body)\nNot answered on your watch yet. Tap to review.",
+                localized: "\(prompt.body)\nNot answered on your watch yet. Tap to review.", table: "Fork",
                 comment: "The body of the iPhone notification for a request that the watch was asked first"
             )
         case .phone:
             content.body = String(
-                localized: "\(prompt.body)\nTap to review.",
+                localized: "\(prompt.body)\nTap to review.", table: "Fork",
                 comment: "The body of the iPhone notification for a request that is asked on the iPhone"
             )
         }

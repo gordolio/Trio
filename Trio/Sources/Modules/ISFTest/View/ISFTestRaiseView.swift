@@ -30,7 +30,7 @@ extension ISFTest {
                         SettingsTestDocsQuote(text: Docs.chooseTestingTime)
                     }
 
-                    SettingsTestCard(title: String(localized: "Your glucose tablets")) {
+                    SettingsTestCard(title: String(localized: "Your glucose tablets", table: "Fork")) {
                         CarbRatioCalibration.GlucoseTabletSelector(selectedBrand: $state.selectedBrand)
                     }
 
@@ -51,7 +51,7 @@ extension ISFTest {
 
                 SettingsTestCard {
                     Label {
-                        Text("Don't log them as carbs: logging carbs ends the test.")
+                        Text("Don't log them as carbs: logging carbs ends the test.", tableName: "Fork")
                             .fixedSize(horizontal: false, vertical: true)
                     } icon: {
                         Image(systemName: "nosign")
@@ -68,27 +68,31 @@ extension ISFTest {
                 }
             } footer: {
                 if tabletsTaken {
-                    Button("Work Out My Dose") { state.workOutDose() }
+                    Button(String(localized: "Work Out My Dose", table: "Fork")) { state.workOutDose() }
                         .buttonStyle(.testPrimary)
                         .disabled(!state.canDose || state.isEnding)
                 } else {
-                    Button("I've Taken Them") { state.tabletsTaken() }
+                    Button(String(localized: "I've Taken Them", table: "Fork")) { state.tabletsTaken() }
                         .buttonStyle(.testPrimary)
                         .disabled(state.tabletCount == 0 || state.isEnding)
-                    Button("Skip, Dose Now") { state.skipTablets() }
+                    Button(String(localized: "Skip, Dose Now", table: "Fork")) { state.skipTablets() }
                         .buttonStyle(.testSecondary)
                         .disabled(state.isEnding)
                 }
                 // Before the bolus, so Basal Testing can be turned off from this step too. Off while the test ends.
-                Button("Cancel Test") { showsCancelConfirmation = true }
+                Button(String(localized: "Cancel Test", table: "Fork")) { showsCancelConfirmation = true }
                     .buttonStyle(.testSecondary)
                     .disabled(state.isEnding)
                     // On the button, so where the dialog shows as a popover it points at the button.
-                    .confirmationDialog("Cancel the test?", isPresented: $showsCancelConfirmation, titleVisibility: .visible) {
-                        Button("Cancel Test", role: .destructive) { state.discard() }
-                        Button("Keep Going", role: .cancel) {}
+                    .confirmationDialog(
+                        String(localized: "Cancel the test?", table: "Fork"),
+                        isPresented: $showsCancelConfirmation,
+                        titleVisibility: .visible
+                    ) {
+                        Button(String(localized: "Cancel Test", table: "Fork"), role: .destructive) { state.discard() }
+                        Button(String(localized: "Keep Going", table: "Fork"), role: .cancel) {}
                     } message: {
-                        Text("Your usual dosing mode comes back, and nothing is saved.")
+                        Text("Your usual dosing mode comes back, and nothing is saved.", tableName: "Fork")
                     }
             }
         }
@@ -129,7 +133,7 @@ extension ISFTest {
             let rise = Config.docsStartAim - working.glucose
 
             let aim = SettingsTestFormulaTerm(
-                label: String(localized: "Aim"),
+                label: String(localized: "Aim", table: "Fork"),
                 value: state.format(Config.docsStartAim),
                 unit: units,
                 fromSettings: false
@@ -141,7 +145,7 @@ extension ISFTest {
                 fromSettings: false
             )
             let riseTerm = SettingsTestFormulaTerm(
-                label: String(localized: "Rise"),
+                label: String(localized: "Rise", table: "Fork"),
                 value: state.format(rise),
                 unit: units,
                 fromSettings: false,
@@ -167,7 +171,7 @@ extension ISFTest {
                 approximate: state.tabletCarbsAreApproximate
             )
             return SettingsTestFormulaCard(
-                title: String(localized: "How many tablets"),
+                title: String(localized: "How many tablets", table: "Fork"),
                 rows: [
                     [.term(aim), .op("−"), .term(current)],
                     [.term(riseTerm), .op("×"), .term(ratio), .op("÷"), .term(isf)]
@@ -182,9 +186,9 @@ extension ISFTest {
             let brand = state.selectedBrand.displayName
             let each = state.selectedBrand.carbsPerTablet.formatted(.number.precision(.fractionLength(0 ... 2)))
             if count == 1 {
-                return Text("= \(Text("1 tablet").bold()) of \(brand) (\(each) g each)")
+                return Text("= \(Text("1 tablet", tableName: "Fork").bold()) of \(brand) (\(each) g each)", tableName: "Fork")
             }
-            return Text("= \(Text("\(count) tablets").bold()) of \(brand) (\(each) g each)")
+            return Text("= \(Text("\(count) tablets", tableName: "Fork").bold()) of \(brand) (\(each) g each)", tableName: "Fork")
         }
 
         // MARK: - Leveling off

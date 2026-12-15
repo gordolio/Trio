@@ -14,18 +14,19 @@ extension ISFTest {
             SettingsTestScreen(paintsBackground: false) {
                 SettingsTestHeader(
                     icon: "drop.fill",
-                    title: String(localized: "Check Your ISF"),
+                    title: String(localized: "Check Your ISF", table: "Fork"),
                     subtitle: String(
-                        localized: "You give a correction bolus and wait 4 hours. The test checks how far glucose falls for each unit, against your ISF."
+                        localized: "You give a correction bolus and wait 4 hours. The test checks how far glucose falls for each unit, against your ISF.",
+                        table: "Fork"
                     )
                 )
 
                 SettingsTestStepsButton(
-                    title: String(localized: "How the ISF test goes"),
+                    title: String(localized: "How the ISF test goes", table: "Fork"),
                     items: Self.steps(aim: state.formatWithUnits(Config.docsStartAim))
                 )
 
-                SettingsTestCard(title: String(localized: "Ready to start?")) {
+                SettingsTestCard(title: String(localized: "Ready to start?", table: "Fork")) {
                     // A check that fails stays in view on its own; the ones that pass fold into one line.
                     ForEach(state.failingChecks) { check in
                         checkRow(for: check)
@@ -40,7 +41,7 @@ extension ISFTest {
                     }
                 }
 
-                SettingsTestCard(title: String(localized: "Good to know (doesn't block the start)")) {
+                SettingsTestCard(title: String(localized: "Good to know (doesn't block the start)", table: "Fork")) {
                     ForEach(state.informingChecks) { check in
                         informingRow(for: check)
                     }
@@ -50,10 +51,10 @@ extension ISFTest {
                     iobChoiceCard(line: line, dose: dose)
                 }
 
-                SettingsTestCard(title: String(localized: "While Basal Testing is on")) {
-                    bullet(Text("Trio won't correct highs, give SMBs, or adjust for sensitivity."))
-                    bullet(Text("If Trio suspends insulin for a low, the test ends: treat the low as usual."))
-                    bullet(Text("Your usual dosing mode returns when the test ends."))
+                SettingsTestCard(title: String(localized: "While Basal Testing is on", table: "Fork")) {
+                    bullet(Text("Trio won't correct highs, give SMBs, or adjust for sensitivity.", tableName: "Fork"))
+                    bullet(Text("If Trio suspends insulin for a low, the test ends: treat the low as usual.", tableName: "Fork"))
+                    bullet(Text("Your usual dosing mode returns when the test ends.", tableName: "Fork"))
                 }
             } footer: {
                 // Why Start can't be tapped yet, where the eye goes to tap it.
@@ -69,16 +70,17 @@ extension ISFTest {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
 
-                Button("Begin Test") { state.requestStart() }
+                Button(String(localized: "Begin Test", table: "Fork")) { state.requestStart() }
                     .buttonStyle(.testPrimary)
                     .disabled(!state.readyToStart)
                     // On the button it confirms, as the other steps' dialogs are.
-                    .alert("Begin the ISF test?", isPresented: $state.showStartConfirmation) {
+                    .alert(String(localized: "Begin the ISF test?", table: "Fork"), isPresented: $state.showStartConfirmation) {
                         Button("Cancel", role: .cancel) {}
-                        Button("Begin") { state.confirmStart() }
+                        Button(String(localized: "Begin", table: "Fork")) { state.confirmStart() }
                     } message: {
                         Text(
-                            "Trio switches to Basal Testing now, so SMBs stop, and the test starts after a short settling step. Trio returns to \(state.currentMode.displayName) when the test ends."
+                            "Trio switches to Basal Testing now, so SMBs stop, and the test starts after a short settling step. Trio returns to \(state.currentMode.displayName) when the test ends.",
+                            tableName: "Fork"
                         )
                     }
             }
@@ -94,33 +96,42 @@ extension ISFTest {
             return [
                 .init(
                     step: .check,
-                    detail: Text("The checks on this screen. Begin turns on once each one passes.")
+                    detail: Text("The checks on this screen. Begin turns on once each one passes.", tableName: "Fork")
                 ),
                 .init(
                     step: .settle,
                     detail: Text(
-                        "Trio switches to Basal Testing, so SMBs stop. The test waits for Trio's first loop in it and \(readings) CGM readings after that. If you chose Wait for It, it also waits, up to an hour, for insulin on board to come within the line of zero."
+                        "Trio switches to Basal Testing, so SMBs stop. The test waits for Trio's first loop in it and \(readings) CGM readings after that. If you chose Wait for It, it also waits, up to an hour, for insulin on board to come within the line of zero.",
+                        tableName: "Fork"
                     )
                 ),
                 .init(
                     step: .raise,
                     detail: Text(
-                        "Only when glucose is under \(aim) and your target is lower than that. Glucose tablets aim for around \(aim), then glucose levels off. You can skip them and dose from where you are."
+                        "Only when glucose is under \(aim) and your target is lower than that. Glucose tablets aim for around \(aim), then glucose levels off. You can skip them and dose from where you are.",
+                        tableName: "Fork"
                     )
                 ),
                 .init(
                     step: .dose,
                     detail: Text(
-                        "The step works out the correction from your target and ISF and waits for a flat CGM arrow, or a recent reading with none. You open Treatments and give that dose there, within \(doseMinutes) minutes."
+                        "The step works out the correction from your target and ISF and waits for a flat CGM arrow, or a recent reading with none. You open Treatments and give that dose there, within \(doseMinutes) minutes.",
+                        tableName: "Fork"
                     )
                 ),
                 .init(
                     step: .wait,
-                    detail: Text("4 hours without eating or exercising. Logged carbs or another bolus end the test.")
+                    detail: Text(
+                        "4 hours without eating or exercising. Logged carbs or another bolus end the test.",
+                        tableName: "Fork"
+                    )
                 ),
                 .init(
                     step: .result,
-                    detail: Text("How far glucose fell for each unit, against your ISF, and which way it leans.")
+                    detail: Text(
+                        "How far glucose fell for each unit, against your ISF, and which way it leans.",
+                        tableName: "Fork"
+                    )
                 )
             ]
         }
@@ -138,34 +149,41 @@ extension ISFTest {
             let held = current < 0
             let explanation = held
                 ? Text(
-                    "Your insulin on board is \(iob): Trio held back basal recently. The test's dose is about \(doseText), and more than \(lineText) either way (\(state.stepPercent)% of it, the smallest ISF change in Trio docs) can sway the result."
+                    "Your insulin on board is \(iob): Trio held back basal recently. The test's dose is about \(doseText), and more than \(lineText) either way (\(state.stepPercent)% of it, the smallest ISF change in Trio docs) can sway the result.",
+                    tableName: "Fork"
                 )
                 : Text(
-                    "\(iob) is still working from an earlier dose or SMB. The test's dose is about \(doseText), and more than \(lineText) on board (\(state.stepPercent)% of it, the smallest ISF change in Trio docs) can sway the result."
+                    "\(iob) is still working from an earlier dose or SMB. The test's dose is about \(doseText), and more than \(lineText) on board (\(state.stepPercent)% of it, the smallest ISF change in Trio docs) can sway the result.",
+                    tableName: "Fork"
                 )
             let waitDetail = held
                 ? Text(
-                    "SMBs stop when you begin. Your dose unlocks once it's within \(lineText) of zero, up to \(state.settleAllowanceText)."
+                    "SMBs stop when you begin. Your dose unlocks once it's within \(lineText) of zero, up to \(state.settleAllowanceText).",
+                    tableName: "Fork"
                 )
                 :
                 Text(
-                    "SMBs stop when you begin. Your dose unlocks once it's under \(lineText), up to \(state.settleAllowanceText)."
+                    "SMBs stop when you begin. Your dose unlocks once it's under \(lineText), up to \(state.settleAllowanceText).",
+                    tableName: "Fork"
                 )
             return SettingsTestCard {
                 explanation
                     .font(.subheadline)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("How should the test handle it?")
+                Text("How should the test handle it?", tableName: "Fork")
                     .font(.headline)
                     .accessibilityAddTraits(.isHeader)
                 IOBOption(
-                    title: Text("Wait for It"),
+                    title: Text("Wait for It", tableName: "Fork"),
                     detail: waitDetail,
                     isSelected: state.iobChoice == .wait
                 ) { state.iobChoice = .wait }
                 IOBOption(
-                    title: Text("Count It"),
-                    detail: Text("Begin now. Your dose takes off what's on board, and the result counts it with your bolus."),
+                    title: Text("Count It", tableName: "Fork"),
+                    detail: Text(
+                        "Begin now. Your dose takes off what's on board, and the result counts it with your bolus.",
+                        tableName: "Fork"
+                    ),
                     isSelected: state.iobChoice == .count
                 ) { state.iobChoice = .count }
             }
@@ -213,7 +231,10 @@ extension ISFTest {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityHint(Text(showsPassedChecks ? "Hides the checks" : "Shows the checks"))
+            .accessibilityHint(Text(
+                showsPassedChecks ? String(localized: "Hides the checks", table: "Fork") :
+                    String(localized: "Shows the checks", table: "Fork")
+            ))
         }
 
         /// The dot is text in the row's own font, so it sits on the first line at every text size.

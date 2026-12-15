@@ -35,14 +35,20 @@ extension AIServiceSettings {
                 catalogError = nil
             } catch {
                 catalogError =
-                    String(localized: "Could not refresh the OpenRouter catalog. Showing cached models when available.")
+                    String(
+                        localized: "Could not refresh the OpenRouter catalog. Showing cached models when available.",
+                        table: "Fork"
+                    )
             }
             do {
                 decisionModels = try await loadedDecisions
                 decisionCatalogError = nil
             } catch {
                 decisionCatalogError =
-                    String(localized: "Could not refresh image decision models. Showing cached models when available.")
+                    String(
+                        localized: "Could not refresh image decision models. Showing cached models when available.",
+                        table: "Fork"
+                    )
             }
         }
 

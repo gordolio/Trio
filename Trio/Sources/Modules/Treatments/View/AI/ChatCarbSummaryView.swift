@@ -82,9 +82,13 @@ struct ChatCarbSummaryView: View {
                         .foregroundColor(.secondary)
                         .frame(width: 14)
 
-                    Text(isExpanded ? "Hide items" : "Show items", comment: "Toggle to show/hide food items")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+                    Text(
+                        isExpanded
+                            ? String(localized: "Hide items", table: "Fork", comment: "Toggle to show/hide food items")
+                            : String(localized: "Show items", table: "Fork", comment: "Toggle to show/hide food items")
+                    )
+                    .font(.caption)
+                    .foregroundColor(.secondary)
 
                     Spacer()
                 }
@@ -161,7 +165,7 @@ struct ChatCarbSummaryView: View {
             HStack {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.system(size: 16))
-                Text("Accept These Values", comment: "Button to accept AI carb estimates")
+                Text("Accept These Values", tableName: "Fork", comment: "Button to accept AI carb estimates")
                     .font(.subheadline.bold())
             }
             .foregroundColor(.white)
@@ -199,7 +203,7 @@ struct CompactCarbSummaryView: View {
             let count = Int(item.servingCount)
             return "\(count) \(item.servingUnit)"
         }
-        return String(localized: "\(items.count) items", comment: "Item count in compact view")
+        return String(localized: "\(items.count) items", table: "Fork", comment: "Item count in compact view")
     }
 
     var body: some View {
@@ -220,7 +224,7 @@ struct CompactCarbSummaryView: View {
                     unitColor: .secondary
                 )
 
-                Text("(\(compactItemLabel))")
+                Text("(\(compactItemLabel))", tableName: "Fork")
                     .font(.caption)
                     .foregroundColor(.secondary)
             }

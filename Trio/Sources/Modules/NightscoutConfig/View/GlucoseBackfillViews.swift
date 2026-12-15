@@ -129,15 +129,21 @@ struct GlucoseBackfillButton: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(backfill.isRunning)
-                .accessibilityLabel(Text("Backfill glucose from Nightscout"))
-                .accessibilityHint(Text("Checks Nightscout for missing glucose readings after confirmation."))
-                .accessibilityValue(backfill.isRunning ? Text("Backfilling") : Text("Missing readings"))
+                .accessibilityLabel(Text("Backfill glucose from Nightscout", tableName: "Fork"))
+                .accessibilityHint(Text("Checks Nightscout for missing glucose readings after confirmation.", tableName: "Fork"))
+                .accessibilityValue(
+                    backfill
+                        .isRunning ? Text("Backfilling", tableName: "Fork") : Text("Missing readings", tableName: "Fork")
+                )
                 .accessibilityIdentifier("glucoseBackfillButton")
-                .alert("Backfill from Nightscout?", isPresented: $showConfirmation) {
+                .alert(String(localized: "Backfill from Nightscout?", table: "Fork"), isPresented: $showConfirmation) {
                     Button("Cancel", role: .cancel) {}
-                    Button("Backfill") { Task { await backfill.run() } }
+                    Button(String(localized: "Backfill", table: "Fork")) { Task { await backfill.run() } }
                 } message: {
-                    Text("Check Nightscout for missing glucose readings from the last 24 hours and add any available records.")
+                    Text(
+                        "Check Nightscout for missing glucose readings from the last 24 hours and add any available records.",
+                        tableName: "Fork"
+                    )
                 }
             }
         }
@@ -264,7 +270,7 @@ struct GlucoseBackfillToastCard: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(Text("Dismiss backfill result"))
+            .accessibilityLabel(Text("Dismiss backfill result", tableName: "Fork"))
         }
         .padding(.leading, 10)
         .padding(.trailing, 4)
@@ -364,8 +370,11 @@ struct NightscoutBackfillSettingsButton: View {
                 if backfill.isRunning {
                     ProgressView()
                 }
-                Text(backfill.isRunning ? "Backfilling…" : "Backfill Glucose")
-                    .font(.title3)
+                Text(
+                    backfill
+                        .isRunning ? String(localized: "Backfilling…", table: "Fork") : String(localized: "Backfill Glucose")
+                )
+                .font(.title3)
             }
         }
         .frame(maxWidth: .infinity, alignment: .center)

@@ -86,11 +86,11 @@ enum AIRequestDisplayText {
         lines.append(
             givesNoBolus
                 ? String(
-                    localized: "No bolus · \(carbs)\u{00A0}g carbs",
+                    localized: "No bolus · \(carbs)\u{00A0}g carbs", table: "Fork",
                     comment: "Request notification, first line when Trio's dose is 0 U: the carbs. The no-break space keeps the number with its unit."
                 )
                 : String(
-                    localized: "Bolus \(shown.units)\u{00A0}U · \(carbs)\u{00A0}g carbs",
+                    localized: "Bolus \(shown.units)\u{00A0}U · \(carbs)\u{00A0}g carbs", table: "Fork",
                     comment: "Request notification, first line: Trio's dose, then the carbs. The no-break spaces keep each number with its unit."
                 )
         )
@@ -98,13 +98,13 @@ enum AIRequestDisplayText {
         var details: [String] = []
         if logsFatAndProtein, let fat = positive(shown.fat) {
             details.append(String(
-                localized: "\(fat)\u{00A0}g fat",
+                localized: "\(fat)\u{00A0}g fat", table: "Fork",
                 comment: "Request notification: the fat in grams. The no-break space keeps the number with its unit."
             ))
         }
         if logsFatAndProtein, let protein = positive(shown.protein) {
             details.append(String(
-                localized: "\(protein)\u{00A0}g protein",
+                localized: "\(protein)\u{00A0}g protein", table: "Fork",
                 comment: "Request notification: the protein in grams. The no-break space keeps the number with its unit."
             ))
         }
@@ -114,13 +114,13 @@ enum AIRequestDisplayText {
 
         if let reason = noDoseReason, !reason.isEmpty {
             lines.append(String(
-                localized: "Trio suggests no insulin now: \(reason)",
+                localized: "Trio suggests no insulin now: \(reason)", table: "Fork",
                 comment: "Request notification: why Trio's dose is 0 U. The placeholder is the reason, for example 'glucose is low (52 mg/dL)'."
             ))
         } else if givesNoBolus {
             // Trio only says a reason it knows is true.
             lines.append(String(
-                localized: "Trio suggests no insulin now",
+                localized: "Trio suggests no insulin now", table: "Fork",
                 comment: "Request notification: Trio's dose is 0 U and there's no reason to give"
             ))
         }

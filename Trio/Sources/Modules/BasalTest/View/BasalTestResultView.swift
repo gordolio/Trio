@@ -32,7 +32,7 @@ extension BasalTest {
                     }
 
                     if let smbs = state.smbCheck {
-                        SettingsTestCard(title: String(localized: "Before the test")) {
+                        SettingsTestCard(title: String(localized: "Before the test", table: "Fork")) {
                             SettingsTestValueRow(title: smbs.title, value: smbs.value ?? "", info: smbs.info)
                         }
                     }
@@ -45,11 +45,13 @@ extension BasalTest {
                         if let running = state.otherRunningTest {
                             changeLaterNote(
                                 Text(
-                                    "Change your basal rates once the \(running.title) test ends, so that test checks one setting at a time."
+                                    "Change your basal rates once the \(running.title) test ends, so that test checks one setting at a time.",
+                                    tableName: "Fork"
                                 )
                             )
                         } else {
-                            Button("Open Basal Rates") { state.showModal(for: .basalProfileEditor) }
+                            Button(String(localized: "Open Basal Rates", table: "Fork")) {
+                                state.showModal(for: .basalProfileEditor) }
                                 .buttonStyle(.testSecondary)
                         }
                     }
@@ -80,16 +82,16 @@ extension BasalTest {
 
         private func title(for outcome: BasalTestOutcome, test: BasalTestState) -> String {
             switch outcome {
-            case .steady: return String(localized: "Basal looks right")
-            case .rising: return String(localized: "Basal looks too low")
-            case .falling: return String(localized: "Basal looks too high")
+            case .steady: return String(localized: "Basal looks right", table: "Fork")
+            case .rising: return String(localized: "Basal looks too low", table: "Fork")
+            case .falling: return String(localized: "Basal looks too high", table: "Fork")
             case .inconclusive:
                 // A fast that ran its hours but had no readings, or no history to check for a low, wasn't too short.
                 let elapsed = (test.endedAt ?? test.plannedEnd).timeIntervalSince(test.startedAt)
                 return elapsed < Config.docsShortestFast
-                    ? String(localized: "Too soon to tell")
-                    : String(localized: "Can't tell from this fast")
-            case .invalid: return String(localized: "Test interrupted")
+                    ? String(localized: "Too soon to tell", table: "Fork")
+                    : String(localized: "Can't tell from this fast", table: "Fork")
+            case .invalid: return String(localized: "Test interrupted", table: "Fork")
             }
         }
 
@@ -97,14 +99,14 @@ extension BasalTest {
         private func observation(for outcome: BasalTestOutcome, test: BasalTestState) -> String {
             let elapsed = elapsedText(for: test)
             guard outcome.isConclusive, let end = test.endGlucose else {
-                if test.endReason == .low { return String(localized: "Trio suspended insulin for a low") }
-                return String(localized: "Ended after \(elapsed)")
+                if test.endReason == .low { return String(localized: "Trio suspended insulin for a low", table: "Fork") }
+                return String(localized: "Ended after \(elapsed)", table: "Fork")
             }
             let net = end - test.startGlucose
             let amount = state.formatWithUnits(abs(net))
-            if net > 0 { return String(localized: "Glucose rose \(amount) in \(elapsed)") }
-            if net < 0 { return String(localized: "Glucose fell \(amount) in \(elapsed)") }
-            return String(localized: "Glucose didn't move in \(elapsed)")
+            if net > 0 { return String(localized: "Glucose rose \(amount) in \(elapsed)", table: "Fork") }
+            if net < 0 { return String(localized: "Glucose fell \(amount) in \(elapsed)", table: "Fork") }
+            return String(localized: "Glucose didn't move in \(elapsed)", table: "Fork")
         }
 
         /// "4 h", or "2 h 10 m" when it isn't whole hours.
@@ -178,14 +180,14 @@ extension BasalTest {
                     SettingsTestMetric(title: String(localized: "Start"), value: state.format(test.startGlucose)),
                     SettingsTestMetric(title: String(localized: "End"), value: test.endGlucose.map(state.format) ?? "—"),
                     SettingsTestMetric(
-                        title: String(localized: "Change"),
+                        title: String(localized: "Change", table: "Fork"),
                         value: test.endGlucose.map { state.formatChange($0 - test.startGlucose) } ?? "—"
                     )
                 ])
 
                 // With nothing to draw, a line says so: an empty chart with a band would explain a band over no data.
                 if test.readings.isEmpty {
-                    Text("No CGM readings to chart.")
+                    Text("No CGM readings to chart.", tableName: "Fork")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 } else {
@@ -202,7 +204,8 @@ extension BasalTest {
 
                 if state.resultBand != nil, !test.readings.isEmpty {
                     Text(
-                        "Inside the green band, the change is smaller than the smallest basal change in Trio docs (\(state.stepPercent)%)."
+                        "Inside the green band, the change is smaller than the smallest basal change in Trio docs (\(state.stepPercent)%).",
+                        tableName: "Fork"
                     )
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -216,9 +219,9 @@ extension BasalTest {
             let end = (test.endedAt ?? test.plannedEnd).formatted(date: .omitted, time: .shortened)
             let reason: String
             switch test.endReason {
-            case .low: reason = String(localized: ". Ended early: Trio suspended insulin for a low.")
-            case .endedEarly: reason = String(localized: ". You ended it early.")
-            case .interrupted: reason = String(localized: ". Ended early: it was interrupted.")
+            case .low: reason = String(localized: ". Ended early: Trio suspended insulin for a low.", table: "Fork")
+            case .endedEarly: reason = String(localized: ". You ended it early.", table: "Fork")
+            case .interrupted: reason = String(localized: ". Ended early: it was interrupted.", table: "Fork")
             case .completed,
                  nil,
                  .unchecked: reason = ""
@@ -232,7 +235,7 @@ extension BasalTest {
         private var basalTestingCard: some View {
             SettingsTestCard {
                 Label {
-                    Text("Basal Testing is still on. Switch back to your usual dosing mode in Settings.")
+                    Text("Basal Testing is still on. Switch back to your usual dosing mode in Settings.", tableName: "Fork")
                         .font(.subheadline.weight(.semibold))
                         .fixedSize(horizontal: false, vertical: true)
                 } icon: {
@@ -247,9 +250,12 @@ extension BasalTest {
         private func lowCard(at suspendedAt: Date) -> some View {
             SettingsTestCard {
                 Label {
-                    Text("Trio suspended insulin for a low at \(suspendedAt.formatted(date: .omitted, time: .shortened)).")
-                        .font(.subheadline)
-                        .fixedSize(horizontal: false, vertical: true)
+                    Text(
+                        "Trio suspended insulin for a low at \(suspendedAt.formatted(date: .omitted, time: .shortened)).",
+                        tableName: "Fork"
+                    )
+                    .font(.subheadline)
+                    .fixedSize(horizontal: false, vertical: true)
                 } icon: {
                     Image(systemName: "pause.circle.fill")
                         .foregroundStyle(.orange)
@@ -296,7 +302,7 @@ extension BasalTest {
             let ratePerHour = String(localized: "units per hour")
 
             let change = SettingsTestFormulaTerm(
-                label: String(localized: "Change"),
+                label: String(localized: "Change", table: "Fork"),
                 value: state.formatChange(working.netChange),
                 unit: units.rawValue,
                 fromSettings: false
@@ -327,9 +333,9 @@ extension BasalTest {
             let basal = SettingsTestFormulaTerm(
                 label: String(localized: "Basal"),
                 value: working.basal.formatted(.number.precision(.fractionLength(2))),
-                unit: String(localized: "U/h avg"),
+                unit: String(localized: "U/h avg", table: "Fork"),
                 fromSettings: true,
-                spokenUnit: String(localized: "units per hour, on average")
+                spokenUnit: String(localized: "units per hour, on average", table: "Fork")
             )
 
             let rows: [[SettingsTestFormulaPart]] = [
@@ -339,15 +345,15 @@ extension BasalTest {
             let results = [
                 rateTerm,
                 SettingsTestFormulaTerm(
-                    label: String(localized: "Share"),
+                    label: String(localized: "Share", table: "Fork"),
                     value: state.formatPercent(working.share),
-                    unit: String(localized: "of basal"),
+                    unit: String(localized: "of basal", table: "Fork"),
                     fromSettings: false,
                     approximate: true
                 )
             ]
             return SettingsTestFormulaCard(
-                title: String(localized: "How Trio worked this out"),
+                title: String(localized: "How Trio worked this out", table: "Fork"),
                 rows: rows,
                 result: results,
                 conclusion: comparison(for: working.share)
@@ -361,12 +367,12 @@ extension BasalTest {
             let percent = Text(verbatim: "\(shown.formatted())%").bold()
             let step = state.stepPercent
             if shown < step {
-                return Text("\(percent) is less than the smallest change in Trio docs (\(step)%).")
+                return Text("\(percent) is less than the smallest change in Trio docs (\(step)%).", tableName: "Fork")
             }
             if shown == step {
-                return Text("\(percent) is the smallest change in Trio docs (\(step)%).")
+                return Text("\(percent) is the smallest change in Trio docs (\(step)%).", tableName: "Fork")
             }
-            return Text("\(percent) is more than the smallest change in Trio docs (\(step)%).")
+            return Text("\(percent) is more than the smallest change in Trio docs (\(step)%).", tableName: "Fork")
         }
 
         // MARK: - Next
@@ -379,7 +385,7 @@ extension BasalTest {
                      .rising:
                     SettingsTestDocsQuote(text: "\(Docs.gradualAdjustments)\n\(Docs.waitBetweenAdjustments)")
                     if let spans = coveredSpans(for: test) {
-                        Text("This test covered \(spans).")
+                        Text("This test covered \(spans).", tableName: "Fork")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)

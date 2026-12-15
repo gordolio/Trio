@@ -24,9 +24,10 @@ extension SettingsTest {
                 }
 
                 Section(
-                    header: Text("Check Your Settings"),
+                    header: Text("Check Your Settings", tableName: "Fork"),
                     footer: Text(
-                        "Each test shows you which way a setting leans. You decide whether to change it. Work in this order: basal first, then insulin sensitivity, then carb ratio."
+                        "Each test shows you which way a setting leans. You decide whether to change it. Work in this order: basal first, then insulin sensitivity, then carb ratio.",
+                        tableName: "Fork"
                     )
                 ) {
                     ForEach(SettingsTestKind.allCases) { kind in
@@ -37,7 +38,7 @@ extension SettingsTest {
 
                 if !state.basalPeriods.isEmpty {
                     Section(
-                        header: Text("Basal time periods"),
+                        header: Text("Basal time periods", tableName: "Fork"),
                         footer: basalPeriodsFooter
                     ) {
                         ForEach(state.basalPeriods, id: \.entry.startMinutes) { period in
@@ -49,7 +50,7 @@ extension SettingsTest {
 
                 if !state.isfPeriods.isEmpty {
                     Section(
-                        header: Text("ISF time periods"),
+                        header: Text("ISF time periods", tableName: "Fork"),
                         footer: isfPeriodsFooter
                     ) {
                         ForEach(state.isfPeriods, id: \.entry.startMinutes) { period in
@@ -61,7 +62,7 @@ extension SettingsTest {
             }
             .scrollContentBackground(.hidden)
             .background(appState.trioBackgroundColor(for: colorScheme))
-            .navigationTitle("Settings Tests")
+            .navigationTitle(String(localized: "Settings Tests", table: "Fork"))
             .navigationBarTitleDisplayMode(.automatic)
             .onAppear {
                 let isFirstAppear = state.isInitial
@@ -73,12 +74,18 @@ extension SettingsTest {
                     state.refreshCarbRatio()
                 }
             }
-            .confirmationDialog("End the carb ratio test?", isPresented: $showsEndCarbRatio, titleVisibility: .visible) {
-                Button("End Test", role: .destructive) { Task { await state.endCarbRatioTest() } }
+            .confirmationDialog(
+                String(localized: "End the carb ratio test?", table: "Fork"),
+                isPresented: $showsEndCarbRatio,
+                titleVisibility: .visible
+            ) {
+                Button(String(localized: "End Test", table: "Fork"), role: .destructive) {
+                    Task { await state.endCarbRatioTest() } }
                 Button("Cancel", role: .cancel) {}
             } message: {
                 Text(
-                    "The carb ratio test is being rebuilt, so this one can't be finished. Trio turns off its Calibration Mode override and clears the test. Its result isn't kept."
+                    "The carb ratio test is being rebuilt, so this one can't be finished. Trio turns off its Calibration Mode override and clears the test. Its result isn't kept.",
+                    tableName: "Fork"
                 )
             }
         }
@@ -122,7 +129,7 @@ extension SettingsTest {
                         HStack(alignment: .firstTextBaseline, spacing: 4) {
                             Image(systemName: SettingsTestCheckState.warning.icon)
                                 .foregroundStyle(SettingsTestCheckState.warning.color)
-                                .accessibilityLabel(Text("Warning"))
+                                .accessibilityLabel(Text("Warning", tableName: "Fork"))
                             Text(note)
                                 .foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -142,7 +149,7 @@ extension SettingsTest {
                 rowContent(for: .carbRatio, locked: false)
                 // In line with the row's text, past the icon.
                 Group {
-                    Button("End This Test", role: .destructive) { showsEndCarbRatio = true }
+                    Button(String(localized: "End This Test", table: "Fork"), role: .destructive) { showsEndCarbRatio = true }
                         .font(.subheadline.weight(.semibold))
                         .buttonStyle(.borderless)
                     if let error = state.carbRatioEndError {
@@ -162,16 +169,16 @@ extension SettingsTest {
             case .comingSoon: return String(localized: "Coming soon")
             case .beingRebuilt:
                 return kind == .carbRatio && state.carbRatioInProgress
-                    ? String(localized: "A carb ratio test from before is still running.")
-                    : String(localized: "Being rebuilt")
+                    ? String(localized: "A carb ratio test from before is still running.", table: "Fork")
+                    : String(localized: "Being rebuilt", table: "Fork")
             case .available: break
             }
             if state.isLocked(kind), let running = state.activeSession?.kind {
-                return String(localized: "Finish the \(running.title) test first")
+                return String(localized: "Finish the \(running.title) test first", table: "Fork")
             }
-            guard let record = state.lastRecords[kind] else { return String(localized: "Not tested yet") }
+            guard let record = state.lastRecords[kind] else { return String(localized: "Not tested yet", table: "Fork") }
             let when = record.completedAt.formatted(.relative(presentation: .named))
-            return String(localized: "Last tested \(when)")
+            return String(localized: "Last tested \(when)", table: "Fork")
         }
 
         // MARK: - Basal time periods
@@ -183,7 +190,7 @@ extension SettingsTest {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Image(systemName: "gearshape")
                         .accessibilityHidden(true)
-                    Text("Blue values come from your settings")
+                    Text("Blue values come from your settings", tableName: "Fork")
                 }
             }
         }
@@ -197,7 +204,7 @@ extension SettingsTest {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Image(systemName: "gearshape")
                         .accessibilityHidden(true)
-                    Text("Blue values come from your settings")
+                    Text("Blue values come from your settings", tableName: "Fork")
                 }
             }
         }
@@ -223,9 +230,9 @@ extension SettingsTest {
                 Image(systemName: "timer")
                     .foregroundStyle(Color.accentColor)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("\(session.kind.title) test in progress")
+                    Text("\(session.kind.title) test in progress", tableName: "Fork")
                         .font(.subheadline.weight(.semibold))
-                    Text("Open it below to follow along or stop it.")
+                    Text("Open it below to follow along or stop it.", tableName: "Fork")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }

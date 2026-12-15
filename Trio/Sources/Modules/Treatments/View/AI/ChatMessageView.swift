@@ -155,7 +155,7 @@ struct ChatMessageList: View {
                     isProcessing: false,
                     onAccept: { print("Accept") }
                 )
-                .navigationTitle("Chat Preview")
+                .navigationTitle(String(localized: "Chat Preview", table: "Fork"))
             }
         }
     }

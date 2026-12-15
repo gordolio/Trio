@@ -162,8 +162,8 @@ enum OpenRouterReasoningEffort: String, Codable, CaseIterable {
         case .low: String(localized: "Low")
         case .medium: String(localized: "Medium")
         case .high: String(localized: "High")
-        case .xhigh: String(localized: "Extra high")
-        case .max: String(localized: "Maximum")
+        case .xhigh: String(localized: "Extra high", table: "Fork")
+        case .max: String(localized: "Maximum", table: "Fork")
         }
     }
 }
