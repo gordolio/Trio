@@ -5,6 +5,13 @@ on:
   # workflow_call and run_type "weekly" are kept for a future scheduled caller.
   workflow_dispatch:
     inputs:
+      build_runner:
+        description: "Build on"
+        type: choice
+        default: Mac mini
+        options:
+          - Mac mini
+          - GitHub-hosted
       # Checked groups get this build. A group set to automatic distribution in App Store Connect
       # (Testers) gets every build, checked or not. Nothing checked = the usual upload.
       testflight_group_gordon:
@@ -241,7 +248,12 @@ jobs:
   build:
     name: Build
     needs: [check_status]
-    runs-on: xcode-27
+    # The Mac accepts only the owner's manual branch builds. Keep reusable calls hosted.
+    runs-on: >-
+      ${{ github.repository == 'gordolio/Trio' && github.event_name == 'workflow_dispatch' &&
+          github.actor == github.repository_owner && github.triggering_actor == github.repository_owner &&
+          github.ref_type == 'branch' && inputs.build_runner == 'Mac mini' &&
+          'trio-mac-mini' || 'xcode-27' }}
     permissions:
       contents: write
     outputs:
@@ -260,8 +272,19 @@ jobs:
         (vars.SCHEDULED_SYNC != 'false' && needs.check_status.outputs.NEW_COMMITS == 'true' )
     steps:
       - name: Select Xcode version
+        if: runner.environment == 'github-hosted'
         run: "sudo xcode-select --switch /Applications/Xcode_27.2.app/Contents/Developer"
-      
+
+      - name: Use local Xcode and isolate Fastlane on the Mac mini
+        if: runner.environment == 'self-hosted'
+        run: |
+          {
+            echo "DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer"
+            echo "BUNDLE_PATH=$HOME/Library/Caches/TrioRunner/bundle"
+            echo "FL_SETUP_CI_KEYCHAIN_NAME=trio-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.keychain"
+            echo "FL_SETUP_CI_SET_DEFAULT_KEYCHAIN=false"
+          } >> "$GITHUB_ENV"
+
       - name: Checkout Repo for building
         uses: actions/checkout@v5
         with:
@@ -329,7 +352,12 @@ jobs:
       # Patch Fastlane Match to not print tables
       - name: Patch Match Tables
         run: |
-          TABLE_PRINTER_PATH=$(ruby -e 'puts Gem::Specification.find_by_name("fastlane").gem_dir')/match/lib/match/table_printer.rb
+          if [[ "$RUNNER_ENVIRONMENT" == "self-hosted" ]]; then
+            bundle install
+            TABLE_PRINTER_PATH="$(bundle info fastlane --path)/match/lib/match/table_printer.rb"
+          else
+            TABLE_PRINTER_PATH=$(ruby -e 'puts Gem::Specification.find_by_name("fastlane").gem_dir')/match/lib/match/table_printer.rb
+          fi
           if [ -f "$TABLE_PRINTER_PATH" ]; then
             sed -i "" "/puts(Terminal::Table.new(params))/d" "$TABLE_PRINTER_PATH"
           else
@@ -339,10 +367,12 @@ jobs:
 
       # Install project dependencies
       - name: Install Project Dependencies
+        if: runner.environment == 'github-hosted'
         run: bundle install
 
       # Sync the GitHub runner clock with the Windows time server (workaround as suggested in https://github.com/actions/runner/issues/2996)
       - name: Sync clock
+        if: runner.environment == 'github-hosted'
         run: sudo sntp -sS time.windows.com
 
       - name: Nuke certificates (FORCE_NUKE_CERTS)
@@ -484,6 +514,15 @@ jobs:
           name: release-notes-metadata
           path: release-notes/BuildDetails.plist
           retention-days: 90
+
+      - name: Remove temporary signing keychain and configuration on the Mac mini
+        if: always() && runner.environment == 'self-hosted'
+        run: |
+          rm -f ConfigOverride.xcconfig
+          keychain="$HOME/Library/Keychains/$FL_SETUP_CI_KEYCHAIN_NAME"
+          if [[ -f "$keychain-db" || -f "$keychain" ]]; then
+            security delete-keychain "$keychain"
+          fi
 
   notify_release_notes:
     name: Notify release notes
