@@ -279,7 +279,7 @@ jobs:
         if: runner.environment == 'self-hosted'
         run: |
           {
-            echo "DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer"
+            echo "DEVELOPER_DIR=/Applications/Xcode_27.2.app/Contents/Developer"
             echo "BUNDLE_PATH=$HOME/Library/Caches/TrioRunner/bundle"
             echo "FL_SETUP_CI_KEYCHAIN_NAME=trio-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.keychain"
             echo "FL_SETUP_CI_SET_DEFAULT_KEYCHAIN=false"
